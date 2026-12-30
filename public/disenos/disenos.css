@@ -635,7 +635,7 @@ body.alert .app.escena[data-d="monoplaza"] { & .claude > .placa { background: va
   & .s { padding: 3px 4px; font-size: 16px; } & .s .when { font-size: 13px; }
   & .title { -webkit-line-clamp: 2; font-weight: 700; line-height: 1.05; } & .artist { color: #05d9e8; letter-spacing: .1em; text-transform: uppercase; }
   & .limite { padding: 0; } & .limite:first-child { border: 0; } & .limite .pn { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--tx2); }
-  & .limite .h { font-size: 22px; } & .limite:first-child .h { font-size: 34px; } & .limite .kpi { font-size: 12px; color: var(--tx2); }
+  & .limite .h { font-size: 22px; } & .limite:first-child .h { font-size: 26px; white-space: nowrap; } & .limite .kpi { font-size: 12px; color: var(--tx2); }
   & .semana { gap: 4px; font-family: var(--num); color: var(--tx2); } & .semana b { box-shadow: 0 0 6px rgba(249,240,2,.5); }
   & .tile { font-size: 32px; } & .tile .cara { width: 54px; height: 54px; }
 }
