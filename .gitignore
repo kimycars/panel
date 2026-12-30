@@ -2,8 +2,8 @@
 config.json
 node_modules
 panel.pid
-public/panel.apk
 token.txt
 token.txt
 bocetos/
 android/build/
+*.idsig
