@@ -50,3 +50,6 @@ Es un solo panel con las mismas piezas en todos los diseños. Al deslizar, cada 
 - Una forma regular (círculo, hexágono) lleva ancho y alto explícitos, no `aspect-ratio` con `max-height`: Safari las deforma.
 - Sin marcas ni logotipos de terceros en las imágenes.
 - Los atajos de tipo `comando` no se pueden crear desde el panel, a propósito: quien tenga el código podría ejecutar cualquier cosa. No quites esa limitación.
+
+## Publicar una versión nueva (desde el 30-12-2026)
+No se sustituyen los ficheros de una versión ya publicada (`gh release upload --clobber`): GitHub pone a cero el contador de descargas de un fichero sustituido. Cada actualización es una versión nueva con su número (`gh release create v1.0.N instalador/salida/Panel-Windows.exe instalador/salida/Panel-Mac.zip instalador/salida/Panel-Android.apk --repo kimycars/panel --title v1.0.N --notes "..."`). Los enlaces de la web usan `/releases/latest/download/...` y siguen valiendo. Las descargas totales son la suma de todas las versiones: `gh api repos/kimycars/panel/releases --jq '[.[].assets[].download_count] | add'`.
