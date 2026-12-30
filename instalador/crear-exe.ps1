@@ -8,8 +8,8 @@ $obra = Join-Path $env:TEMP 'panel-exe-obra'
 Remove-Item $obra -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $obra, $salida | Out-Null
 
-# Only what the installed panel needs: no build tools, no design sources, no Android sources.
-git -C $raiz archive --format=zip -o (Join-Path $obra 'panel.zip') HEAD -- . ':!versiones' ':!android' ':!instalador' ':!.claude' ':!CLAUDE.md'
+# Only what the installed panel needs: no build tools, no design sources, no Android sources. CLAUDE.md goes in, so Claude Code understands the panel when the user asks it for changes.
+git -C $raiz archive --format=zip -o (Join-Path $obra 'panel.zip') HEAD -- . ':!versiones' ':!android' ':!instalador' ':!.claude'
 if ($LASTEXITCODE -ne 0) { throw 'git archive failed' }
 Copy-Item (Join-Path $PSScriptRoot 'setup.cmd') $obra
 
