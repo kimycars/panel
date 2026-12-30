@@ -529,7 +529,7 @@ http.createServer((req, res) => {
     if (url.pathname === '/api/hola') return json(200, { panel: true, nombre: os.hostname() });
     if (!ok) return json(401, { error: 'Falta el código de acceso. Abre la URL completa que muestra el PC.' });
     if (url.pathname === '/api/estado') return json(200, estado());
-    if (url.pathname === '/api/conexion') return json(200, { panel: true, nombre: os.hostname(), puerto: cfg().puerto, direcciones: direcciones() });
+    if (url.pathname === '/api/conexion') return json(200, { panel: true, nombre: os.hostname(), puerto: cfg().puerto, direcciones: direcciones(), carpeta: ROOT });
     if (url.pathname === '/api/avisos') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
       res.write(`data: ${esperando()}\n\n`);

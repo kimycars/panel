@@ -1205,11 +1205,14 @@ const GUIA = [
   ['ph-hand-pointing', 'Mantén pulsado un atajo', 'Los atajos de abajo se editan manteniendo pulsado cualquiera: cambia lo que abren, su icono o el orden.'],
   ['ph-sliders-horizontal', 'Personaliza cuando quieras', 'Desde el editor de atajos, toca Personalizar para cambiar el diseño, la tarjeta grande, los agentes o el idioma.'],
   ['ph-terminal-window', 'Tus sesiones', 'Las sesiones de tus agentes salen solas. Si una ya no te interesa, tócala para quitarla de la lista.'],
+  ['ph-sparkle', 'Cámbialo con Claude', 'El panel está en tu PC y su código es abierto. Abre Claude Code en la carpeta del panel y pídele lo que quieras: otro diseño, un medidor nuevo, otros botones.'],
 ];
 let guiaPaso = 0;
 function verGuia(paso = 0) {
   guiaPaso = paso; const [ico, tit, txt] = GUIA[paso];
   $('guiaIco').className = 'ph ' + ico; $('guiaTit').textContent = tr(tit); $('guiaTxt').textContent = tr(txt);
+  // En el paso de Claude se dice dónde está la carpeta del panel en este PC.
+  if (ico === 'ph-sparkle') api('/api/conexion').then((r) => r.json()).then((c) => { if (c.carpeta && guiaPaso === paso) $('guiaTxt').textContent = tr(txt) + ' ' + tr('Carpeta: {x}', { x: c.carpeta }); }).catch(() => {});
   $('guiaPuntos').innerHTML = GUIA.map((_, i) => '<i' + (i === paso ? ' class="on"' : '') + '></i>').join('');
   $('guiaSig').textContent = tr(paso === GUIA.length - 1 ? 'Entendido' : 'Siguiente');
   $('guia').hidden = false; $('guiaSig').focus();
