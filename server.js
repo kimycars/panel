@@ -425,7 +425,8 @@ function estado() {
 const esTailscale = (ip) => /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(ip);
 function direcciones() {
   return Object.entries(os.networkInterfaces())
-    .filter(([n]) => !/vethernet|virtualbox|vmware|wsl/i.test(n))
+    // Fuera las redes virtuales: Hyper-V, VirtualBox, VMware y WSL en Windows; Docker, Podman, libvirt y LXC en Linux.
+    .filter(([n]) => !/vethernet|virtualbox|vmware|wsl|^docker|^br-|^veth|^virbr|^lxc|^lxd|^podman|^cni|^flannel|^vboxnet|^vmnet/i.test(n))
     .flatMap(([, l]) => l).filter((n) => n.family === 'IPv4' && !n.internal && !n.address.startsWith('169.254.'))
     .map((n) => n.address).sort((a, b) => esTailscale(a) - esTailscale(b));
 }

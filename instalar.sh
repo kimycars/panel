@@ -85,6 +85,19 @@ if [ "$PLAT" = linux ]; then
   fi
 fi
 
+# Linux: si hay un cortafuegos activo (ufw en Ubuntu, firewalld en Fedora), se abre el puerto del panel
+# solo para la red local; si no, la tablet no llega al PC.
+if [ "$PLAT" = linux ]; then
+  SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO=sudo
+  if command -v ufw >/dev/null 2>&1 && $SUDO ufw status 2>/dev/null </dev/tty | grep -q "Status: active"; then
+    for red in 192.168.0.0/16 10.0.0.0/8 172.16.0.0/12; do $SUDO ufw allow from $red to any port 8787 proto tcp >/dev/null </dev/tty || true; done
+    m "Cortafuegos: abierto el puerto 8787 para la red de casa." "Firewall: port 8787 opened for your home network."
+  elif command -v firewall-cmd >/dev/null 2>&1 && firewall-cmd --state >/dev/null 2>&1; then
+    $SUDO firewall-cmd --permanent --add-port=8787/tcp >/dev/null </dev/tty && $SUDO firewall-cmd --reload >/dev/null </dev/tty || true
+    m "Cortafuegos: abierto el puerto 8787." "Firewall: port 8787 opened."
+  fi
+fi
+
 cd "$DESTINO"
 "$NODE" configurar.js
 
