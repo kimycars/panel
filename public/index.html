@@ -417,6 +417,20 @@ body.off .offline { display: block; }
 <script src="disenos/disenos.js"></script>
 </head>
 <body>
+<div class="bajar-app" id="bajarApp" hidden>
+  <div><i class="ph ph-device-tablet-speaker"></i><h2>Instala la app del panel</h2>
+  <p>En Android el panel va mejor en su app: a pantalla completa, sin la barra del navegador y con avisos cuando un agente te espera.</p>
+  <a class="guardar" href="panel.apk" download><i class="ph ph-download-simple"></i> Descargar la app</a>
+  <small>Android te pedirá permiso para instalar apps de este navegador la primera vez. Después de instalarla, vuelve aquí y toca «Ya la tengo».</small>
+  <div class="otras"><a id="bajarAbrir">Ya la tengo: abrir en la app</a><button id="bajarNo">Seguir en el navegador</button></div></div>
+</div>
+<script>
+/* ¿Navegador de Android, fuera de la app? Las tablets suelen pedir la web de escritorio y entonces no dicen «Android»:
+   se reconocen por la pantalla táctil sin ratón en un Linux. La app añade «PanelApp» a su navegador. */
+const enAndroid = !/PanelApp/.test(navigator.userAgent) && (/Android/i.test(navigator.userAgent) || (navigator.userAgentData && navigator.userAgentData.platform === 'Android')
+  || (/Linux|X11/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && !matchMedia('(any-pointer: fine)').matches));
+try { if (enAndroid && localStorage.getItem('sinApp') !== '1') document.getElementById('bajarApp').hidden = false; } catch (e) {}
+</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="cromo" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" style="stop-color:var(--cr1)"/><stop offset=".28" style="stop-color:var(--cr2)"/><stop offset=".45" style="stop-color:var(--cr3)"/><stop offset=".62" style="stop-color:var(--cr4)"/><stop offset=".82" style="stop-color:var(--cr5)"/><stop offset="1" style="stop-color:var(--cr6)"/></linearGradient>
   <radialGradient id="esfera" cx=".5" cy=".38" r=".68"><stop offset="0" stop-color="#24282b"/><stop offset=".7" stop-color="#131517"/><stop offset="1" stop-color="#08090a"/></radialGradient>
@@ -519,13 +533,6 @@ body.off .offline { display: block; }
       <button class="guardar" id="edGuardar">Guardar</button>
     </div>
   </div>
-</div>
-<div class="bajar-app" id="bajarApp" hidden>
-  <div><i class="ph ph-device-tablet-speaker"></i><h2>Instala la app del panel</h2>
-  <p>En Android el panel va mejor en su app: a pantalla completa, sin la barra del navegador y con avisos cuando un agente te espera.</p>
-  <a class="guardar" href="panel.apk" download><i class="ph ph-download-simple"></i> Descargar la app</a>
-  <small>Android te pedirá permiso para instalar apps de este navegador la primera vez. Después de instalarla, vuelve aquí y toca «Ya la tengo».</small>
-  <div class="otras"><a id="bajarAbrir">Ya la tengo: abrir en la app</a><button id="bajarNo">Seguir en el navegador</button></div></div>
 </div>
 <div class="sheet ajustes" id="ajustes" aria-hidden="true" inert>
   <div class="modulo box" role="dialog" aria-modal="true" aria-labelledby="ajTit">
@@ -1142,8 +1149,8 @@ function guardarPref(p) {
 const enlaceApp = () => 'intent://abrir?u=' + encodeURIComponent(location.origin + '/?' + tq()) + '#Intent;scheme=panel;package=com.kimycars.panel;S.browser_fallback_url=' + encodeURIComponent(location.origin + '/panel.apk') + ';end';
 // Android en el navegador: la primera vez se ofrece la app antes que nada. «Seguir en el navegador» lo recuerda.
 { let no = false; try { no = localStorage.getItem('sinApp') === '1'; } catch (e) {}
-  if (/Android/i.test(navigator.userAgent) && !/PanelApp/.test(navigator.userAgent) && !no) {
-    $('bajarApp').hidden = false; $('bajarAbrir').href = enlaceApp();
+  if (enAndroid && !no) {
+    $('bajarAbrir').href = enlaceApp();
     $('bajarNo').addEventListener('click', () => { try { localStorage.setItem('sinApp', '1'); } catch (e) {} $('bajarApp').hidden = true; });
   } }
 function abrirAjustes(p = ultimo && ultimo.panel) {
@@ -1161,7 +1168,7 @@ function pintarAjustes() {
   $('ajTarjeta').innerHTML = Object.entries(TARJETAS).map(([k, [nombre, txt]]) => op('tarjeta', k, ajustes.tarjeta === k, 'radio', '<i class="ph ' + MODOS[k][0] + ' aj-ico"></i><b>' + nombre + '</b>', '<small>' + txt + '</small>')).join('');
   $('ajAgentes').innerHTML = Object.entries(AGENTES).map(([k, [nombre, ico]]) => op('agentes', k, ajustes.agentes.includes(k), 'checkbox', '<i class="ph ' + ico + ' aj-ico"></i><b>' + nombre + '</b>', '<small>' + (ajustes.agentes.includes(k) ? tr('Conectado al guardar') : tr('Sin conectar')) + '</small>')).join('');
   // En Android, fuera de la app, se ofrece la app (abre el panel a pantalla completa). La app añade «PanelApp» a su navegador.
-  if (/Android/i.test(navigator.userAgent) && !/PanelApp/.test(navigator.userAgent)) {
+  if (enAndroid) {
     $('ajAndroid').hidden = false;
     $('ajApkAbrir').href = enlaceApp();
   }
