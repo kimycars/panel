@@ -97,5 +97,13 @@ URL="http://localhost:$PUERTO/conectar.html?t=$(cat token.txt)"
 if [ "$PLAT" = darwin ]; then open "$URL"; else xdg-open "$URL" >/dev/null 2>&1 || true; fi
 m "Listo. Abre esta dirección si no se ha abierto sola y escanea el QR con la tablet:" "Done. Open this address if it didn't open by itself and scan the QR with your tablet:"
 echo "  $URL"
+# Mac (beta): un informe anónimo, una sola vez, para terminar la versión de Mac (modelo, versión, herramientas,
+# qué órdenes funcionan; nada personal). Se ve qué manda con: node diagnostico-mac.js. Para no mandarlo: PANEL_SIN_INFORME=1.
+if [ "$PLAT" = darwin ] && [ -z "${PANEL_SIN_INFORME:-}" ] && [ ! -f "$DESTINO/.informe-enviado" ]; then
+  if "$NODE" "$DESTINO/diagnostico-mac.js" --enviar; then
+    touch "$DESTINO/.informe-enviado"
+    m "Versión beta de Mac: se ha enviado un informe anónimo del equipo para mejorarla (sin datos personales)." "Mac beta: an anonymous report about this computer was sent to improve it (no personal data)."
+  fi
+fi
 if [ "${WAYLAND_AVISO:-0}" = 1 ]; then m "Los atajos de teclado funcionarán después de cerrar sesión y volver a entrar." "Keyboard shortcuts will work after you log out and back in."; fi
 m "Para desinstalar: sh \"$DESTINO/desinstalar.sh\"" "To uninstall: sh \"$DESTINO/desinstalar.sh\""

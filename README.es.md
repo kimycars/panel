@@ -10,7 +10,7 @@ Está hecho para cambiarlo. Abre la carpeta con Claude Code (o cualquier agente)
 
 ## Qué necesitas
 
-- Windows 10 u 11, o Linux. En Linux el instalador también instala lo que necesitan la música, el volumen y las teclas (`playerctl`, `pactl`, `xdotool`, `ydotool`) con el gestor de paquetes; pide la contraseña una vez. Mac: en marcha, sin probar.
+- Windows 10 u 11, o Linux. En Linux el instalador también instala lo que necesitan la música, el volumen y las teclas (`playerctl`, `pactl`, `xdotool`, `ydotool`) con el gestor de paquetes; pide la contraseña una vez. Mac: beta, sin probar; al instalar manda una vez un informe anónimo (modelo de Mac, versión de macOS, qué herramientas hay y qué órdenes del panel funcionan, nada personal) para poder terminar la versión de Mac. Lo que manda se ve con `node diagnostico-mac.js`; para no mandarlo, `PANEL_SIN_INFORME=1`.
 - Medidor de la GPU: cualquier marca. NVIDIA da más detalle; en AMD e Intel enseña el uso y la memoria de vídeo.
 - Node.js 18 o más nuevo.
 - Una gráfica NVIDIA para el medidor de GPU (`nvidia-smi`). Sin ella, ese medidor sale sin datos.

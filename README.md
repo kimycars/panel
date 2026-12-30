@@ -10,7 +10,7 @@ It is made to be changed. Open the folder with Claude Code (or any agent) and as
 
 ## What you need
 
-- Windows 10 or 11, or Linux. On Linux the installer also installs what music, volume and keys need (`playerctl`, `pactl`, `xdotool`, `ydotool`) with your package manager; it asks for your password once. Mac: in progress, untested.
+- Windows 10 or 11, or Linux. On Linux the installer also installs what music, volume and keys need (`playerctl`, `pactl`, `xdotool`, `ydotool`) with your package manager; it asks for your password once. Mac: beta, untested; when it installs, it sends one anonymous report (Mac model, macOS version, which tools exist and which panel commands work, nothing personal) so the Mac version can be finished. See what it sends with `node diagnostico-mac.js`; skip it with `PANEL_SIN_INFORME=1`.
 - GPU meter: any brand. NVIDIA gives the most detail; on AMD and Intel it shows use and video memory.
 - Node.js 18 or newer.
 - An NVIDIA graphics card for the GPU gauge (`nvidia-smi`). Without one, that gauge shows no data.
