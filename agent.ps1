@@ -78,8 +78,20 @@ $null = [Windows.Storage.Streams.IRandomAccessStreamWithContentType, Windows.Sto
 $mgr = Await ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
 $lastKey = ''
 
-function Media {
+# Un GIF en bucle de una web (p. ej. un vídeo de un segundo en un post de X) también se anuncia como reproductor.
+# Se descartan las sesiones que duran menos de 10 s y se usa la siguiente que sí sea música o vídeo.
+function Sesion-Valida($x) {
+  if (-not $x) { return $false }
+  $t = $x.GetTimelineProperties(); $d = ($t.EndTime - $t.StartTime).TotalSeconds
+  return ($d -le 0 -or $d -ge 10)
+}
+function Sesion {
   $s = $mgr.GetCurrentSession()
+  if (-not (Sesion-Valida $s)) { $s = @($mgr.GetSessions()) | Where-Object { Sesion-Valida $_ } | Select-Object -First 1 }
+  return $s
+}
+function Media {
+  $s = Sesion
   if (-not $s) { return @{ hay = $false } }
   $p = Await ($s.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
   $tl = $s.GetTimelineProperties()
@@ -127,13 +139,32 @@ while ($true) {
         $antes = [Teclas]::GetForegroundWindow()
         if ($arg -like 'cmd:*') { Start-Process cmd.exe -ArgumentList '/c', $arg.Substring(4) -WindowStyle Hidden }
         elseif ($arg -like 'shell:*') { Start-Process explorer.exe $arg }
-        else { Start-Process $arg }
+        else {
+          # Documentos, Escritorio o Descargas pueden no estar en la carpeta de usuario (OneDrive, otro disco):
+          # si la ruta no existe, se busca dónde las tiene Windows de verdad.
+          if ($arg -match '^[A-Za-z]:[\\/]' -and -not (Test-Path -LiteralPath $arg)) {
+            $sf = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders' -ErrorAction SilentlyContinue
+            $real = @{ documents = [Environment]::GetFolderPath('MyDocuments'); desktop = [Environment]::GetFolderPath('Desktop')
+                       downloads = $sf.'{374DE290-123F-4565-9164-39C4925E467B}' }[(Split-Path $arg -Leaf).ToLower()]
+            if ($real -and (Test-Path -LiteralPath $real)) { $arg = $real }
+          }
+          Start-Process $arg
+        }
         for ($i = 0; $i -lt 20; $i++) {
           Start-Sleep -Milliseconds 150
           $h = [Teclas]::GetForegroundWindow()
           if ($h -ne $antes) { break }
         }
         $r = @{ ok = $true }
+      }
+      'ctl' {
+        # Play, siguiente y anterior van a la misma sesión que enseña el panel, no a la que Windows elija con la tecla multimedia.
+        $s = Sesion
+        if (-not $s) { $r = @{ error = 'sin reproductor' } }
+        else {
+          $op = @{ playpause = 'TryTogglePlayPauseAsync'; next = 'TrySkipNextAsync'; prev = 'TrySkipPreviousAsync' }[$arg]
+          $r = @{ ok = (Await ($s.$op()) ([bool])) }
+        }
       }
       'toggle' {
         $nombre, $ruta = $arg.Split('|', 2)

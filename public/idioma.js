@@ -21,6 +21,8 @@ const EN = {
   'Sin acceso: abre la URL del PC': 'No access: open the URL shown on the PC',
   'El PC no responde': 'The PC is not responding', 'No se ha podido guardar': 'Could not save',
   'No se ha podido abrir {x}': 'Could not open {x}', 'este atajo': 'this shortcut',
+  'No se ha podido abrir {x}. Mantén pulsado el atajo para cambiarlo.': 'Could not open {x}. Press and hold the shortcut to change it.', 'No ha respondido ningún reproductor': 'No player responded',
+  'Micrófono silenciado': 'Microphone muted', 'Micrófono activado': 'Microphone on',
   'Cerrar': 'Close', 'Guardar': 'Save', 'Listo': 'Done', 'Añadir': 'Add', 'Estado del PC': 'PC status',
   'Tu panel': 'Your panel', 'Personalizar': 'Customize',
   // Sesiones

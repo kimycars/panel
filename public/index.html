@@ -904,7 +904,7 @@ document.addEventListener('click', (e) => {
   const k = b.dataset.au;
   if (k === 'abrir') abrirAudio(true);
   else if (k === 'cerrar') abrirAudio(false);
-  else if (k === 'mic') { audioNow.micMute = !audioNow.micMute; renderAudio(audioNow); api('/api/mic', { method: 'POST' }); }
+  else if (k === 'mic') { audioNow.micMute = !audioNow.micMute; renderAudio(audioNow); api('/api/mic', { method: 'POST' }); avisar(tr(audioNow.micMute ? 'Micrófono silenciado' : 'Micrófono activado'), 1800); }
   else if (k === 'salida') {
     [audioNow.salidas, audioNow.entradas || []].filter((l) => l.some((o) => o.id === b.dataset.id)).forEach((l) => l.forEach((o) => (o.actual = o.id === b.dataset.id))); outsKey = ''; renderAudio(audioNow);
     api('/api/salida?id=' + encodeURIComponent(b.dataset.id), { method: 'POST' });
@@ -1398,12 +1398,13 @@ $('edGuardar').addEventListener('click', async () => {
 
 // Aviso breve cuando el PC no ha podido hacer lo que se le ha pedido.
 let quitarAviso;
-function avisar(t) { const el = $('aviso'); el.textContent = t; el.classList.add('on'); clearTimeout(quitarAviso); quitarAviso = setTimeout(() => el.classList.remove('on'), 4000); }
+function avisar(t, ms = 4000) { const el = $('aviso'); el.textContent = t; el.classList.add('on'); clearTimeout(quitarAviso); quitarAviso = setTimeout(() => el.classList.remove('on'), ms); }
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-a]');
   if (!b) return;
   if (tocadoLargo) { tocadoLargo = false; return; } // la pulsación larga abre el editor, no el atajo
-  if (b.classList.contains('tile')) { b.classList.add('fired'); setTimeout(() => b.classList.remove('fired'), 450); }
+  // Al pulsar un atajo se ve su nombre: así se aprende qué hace cada icono.
+  if (b.classList.contains('tile')) { b.classList.add('fired'); setTimeout(() => b.classList.remove('fired'), 450); avisar(b.getAttribute('aria-label'), 1800); }
   if (b.dataset.a === 'playpause' && mediaNow && mediaNow.hay) {
     // Cambio inmediato y se ignora lo que diga el PC durante 3 s, para que el icono no vaya y vuelva.
     mediaNow.pos = curPos(); mediaNow.medido = Date.now() + clockOffset;
@@ -1412,7 +1413,7 @@ document.addEventListener('click', async (e) => {
   }
   let r = null;
   try { r = await (await api('/api/accion?id=' + encodeURIComponent(b.dataset.a), { method: 'POST' })).json(); } catch (e2) {}
-  if (!r) avisar(tr('El PC no responde')); else if (!r.ok) avisar(tr('No se ha podido abrir {x}', { x: r.nombre || tr('este atajo') }));
+  if (!r) avisar(tr('El PC no responde')); else if (!r.ok) avisar(r.nombre ? tr('No se ha podido abrir {x}. Mantén pulsado el atajo para cambiarlo.', { x: r.nombre }) : tr('No ha respondido ningún reproductor'));
 });
 </script>
 </body>

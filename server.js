@@ -603,7 +603,11 @@ http.createServer((req, res) => {
     if (url.pathname === '/api/accion' && req.method === 'POST') {
       const id = url.searchParams.get('id');
       if (id === 'mute') { pedir('mute').then((r) => r && (vol.mute = r.mute)); return json(200, { ok: true }); }
-      if (MEDIA.includes(id)) return json(200, { ok: teclas(id) });
+      // En Windows se manda al reproductor que enseña el panel; si no responde, la tecla multimedia de siempre.
+      if (MEDIA.includes(id)) {
+        if (!WIN) return json(200, { ok: teclas(id) });
+        return pedir('ctl', id).then((r) => json(200, { ok: (r && r.ok) || teclas(id) }));
+      }
       const a = cfg().atajos.find((x) => x.id === id);
       return a ? accion(a).then((ok) => json(200, { ok, nombre: a.nombre })) : json(404, { error: 'Atajo no encontrado' });
     }
