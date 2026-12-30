@@ -232,7 +232,7 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid #ffd27a; out
 
 /* ---------- Personalizar y tareas ---------- */
 /* Personalizar ocupa toda la pantalla: los diseños se ven en miniatura, agrupados por temática. */
-.sheet.ajustes .box { width: 100vw; height: 100dvh; max-width: none; max-height: none; border-radius: 0; overflow-y: auto; padding: 24px max(24px, calc((100vw - 1180px) / 2)); }
+.sheet.ajustes .box { width: 100vw; height: 100dvh; max-width: none; max-height: none; border-radius: 0 !important; background: #0d1014 !important; backdrop-filter: none !important; box-shadow: none !important; clip-path: none !important; overflow-y: auto; padding: 24px max(24px, calc((100vw - 1180px) / 2)); }
 .aj-tema { margin-bottom: 14px; } .aj-tema > b { display: block; font-size: 15px; font-weight: 600; color: var(--tx2); margin: 0 0 8px; }
 .aj-dis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .aj-mini { padding: 0; border-radius: var(--r-sm); overflow: hidden; text-align: left; color: var(--tx); background: rgba(255,255,255,.05); border: 2px solid rgba(255,255,255,.14); transition: border-color .15s, transform .1s; }
@@ -251,6 +251,16 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid #ffd27a; out
 .aj-tiras { display: flex; gap: 3px; } .aj-tiras i { width: 12px; height: 26px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
 #ajGuardar:disabled { opacity: .4; }
 .sheet.tareas .box { width: 620px; }
+/* Guía de lo que no se ve (gestos), a pantalla completa, la primera vez y desde Personalizar. */
+.guia { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; padding: 24px; background: rgba(6,10,14,.94); color: var(--tx); text-align: center; }
+.guia[hidden] { display: none; }
+.guia > div { max-width: 520px; display: grid; gap: 14px; justify-items: center; }
+.guia .ph { font-size: 64px; color: var(--aguja, var(--ambar)); }
+.guia h2 { font: 600 28px/1.2 var(--num); } .guia p { color: var(--tx2); font-size: 17px; line-height: 1.45; min-height: 3em; }
+.guia .puntos { display: flex; gap: 8px; } .guia .puntos i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.25); } .guia .puntos i.on { background: var(--aguja, var(--ambar)); }
+.guia .otras { display: flex; gap: 20px; align-items: center; margin-top: 8px; }
+.guia .otras button { min-height: 48px; font-size: 16px; color: var(--tx2); } .guia .otras .guardar { padding: 0 24px; border-radius: var(--r-sm); font-weight: 600; color: #15191c; }
+.guia .guardar, .ed-pie .guardar, .bajar-app .guardar { background: var(--marfil); }
 /* Android, fuera de la app: lo primero que se ve es instalar la app. Va por encima de todo, también de Personalizar. */
 .bajar-app { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: var(--bg, #0d1014); color: var(--tx); text-align: center; }
 .bajar-app[hidden] { display: none; }
@@ -534,6 +544,11 @@ try { if (enAndroid && localStorage.getItem('sinApp') !== '1') document.getEleme
     </div>
   </div>
 </div>
+<div class="guia" id="guia" hidden role="dialog" aria-modal="true" aria-labelledby="guiaTit">
+  <div><i class="ph" id="guiaIco"></i><h2 id="guiaTit"></h2><p id="guiaTxt"></p>
+  <div class="puntos" id="guiaPuntos"></div>
+  <div class="otras"><button id="guiaSaltar">Saltar</button><button class="guardar" id="guiaSig">Siguiente</button></div></div>
+</div>
 <div class="sheet ajustes" id="ajustes" aria-hidden="true" inert>
   <div class="modulo box" role="dialog" aria-modal="true" aria-labelledby="ajTit">
     <div class="hd"><h3 id="ajTit">Tu panel</h3><button class="close press" data-cerrar="ajustes" aria-label="Cerrar"><i class="ph ph-x"></i></button></div>
@@ -542,7 +557,7 @@ try { if (enAndroid && localStorage.getItem('sinApp') !== '1') document.getEleme
     <section class="aj-grupo" aria-labelledby="ajT3"><h4 id="ajT3">Agentes que usas</h4><div class="aj-ops dos" id="ajAgentes" role="group" aria-labelledby="ajT3"></div></section>
     <section class="aj-grupo" aria-labelledby="ajT4"><h4 id="ajT4">Idioma</h4><div class="aj-ops tres" id="ajIdioma" role="radiogroup" aria-labelledby="ajT4"></div></section>
     <section class="aj-grupo" aria-labelledby="ajT5" id="ajAndroid" hidden><h4 id="ajT5">App de Android</h4><div class="aj-ops dos"><a class="aj-op" id="ajApkAbrir"><i class="ph ph-arrow-square-out aj-ico"></i><b>Abrir en la app</b><small>A pantalla completa y sin la barra del navegador</small></a><a class="aj-op" href="panel.apk" download><i class="ph ph-download-simple aj-ico"></i><b>Descargar la app</b><small>La primera vez Android te pedirá permiso para instalarla</small></a></div></section>
-    <div class="ed-pie"><span class="nota" id="ajNota">Puedes cambiarlo cuando quieras: mantén pulsado un atajo y toca Personalizar.</span><button class="guardar" id="ajGuardar">Listo</button></div>
+    <div class="ed-pie"><button id="ajGuia"><i class="ph ph-question"></i> Cómo se usa</button><span class="nota" id="ajNota">Puedes cambiarlo cuando quieras: mantén pulsado un atajo y toca Personalizar.</span><button class="guardar" id="ajGuardar">Listo</button></div>
   </div>
 </div>
 <div class="sheet tareas" id="tareas" aria-hidden="true" inert>
@@ -1184,6 +1199,27 @@ $('ajustes').addEventListener('click', (e) => {
   else ajustes[g] = v;
   pintarAjustes();
 });
+// ---------- Guía: lo que no se ve. Sale una vez, tras elegir el diseño la primera vez; luego, desde Personalizar. ----------
+const GUIA = [
+  ['ph-hand-swipe-right', 'Desliza para cambiar de diseño', 'Pasa el dedo a los lados en cualquier parte del panel para ir a otro diseño de tu temática.'],
+  ['ph-hand-pointing', 'Mantén pulsado un atajo', 'Los atajos de abajo se editan manteniendo pulsado cualquiera: cambia lo que abren, su icono o el orden.'],
+  ['ph-sliders-horizontal', 'Personaliza cuando quieras', 'Desde el editor de atajos, toca Personalizar para cambiar el diseño, la tarjeta grande, los agentes o el idioma.'],
+  ['ph-terminal-window', 'Tus sesiones', 'Las sesiones de tus agentes salen solas. Si una ya no te interesa, tócala para quitarla de la lista.'],
+];
+let guiaPaso = 0;
+function verGuia(paso = 0) {
+  guiaPaso = paso; const [ico, tit, txt] = GUIA[paso];
+  $('guiaIco').className = 'ph ' + ico; $('guiaTit').textContent = tr(tit); $('guiaTxt').textContent = tr(txt);
+  $('guiaPuntos').innerHTML = GUIA.map((_, i) => '<i' + (i === paso ? ' class="on"' : '') + '></i>').join('');
+  $('guiaSig').textContent = tr(paso === GUIA.length - 1 ? 'Entendido' : 'Siguiente');
+  $('guia').hidden = false; $('guiaSig').focus();
+}
+const cerrarGuia = () => { $('guia').hidden = true; try { localStorage.setItem('guiaVista', '1'); } catch (e) {} };
+$('guiaSig').addEventListener('click', () => (guiaPaso < GUIA.length - 1 ? verGuia(guiaPaso + 1) : cerrarGuia()));
+$('guiaSaltar').addEventListener('click', cerrarGuia);
+$('ajGuia').addEventListener('click', () => { ajustes = null; hoja('ajustes', false); verGuia(); });
+{ let vista = true; try { vista = localStorage.getItem('guiaVista') === '1'; } catch (e) {}
+  if (!vista && PREF.tema) setTimeout(() => verGuia(), 800); }
 $('ajGuardar').addEventListener('click', async () => {
   const { diseno, ...datos } = ajustes;
   const j = await guardarPanel(datos); if (!j) return;
