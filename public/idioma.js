@@ -43,6 +43,7 @@ const EN = {
   // Datos del PC
   'Núcleo más caliente {x}': 'Hottest core {x}', 'Abre LibreHardwareMonitor': 'Open LibreHardwareMonitor',
   'ventilador {x} %': 'fan {x} %', 'Sin datos de la GPU': 'No GPU data', 'Encendido {x}': 'Up {x}',
+  '{x} de memoria': '{x} of memory',
   'sin datos': 'no data', ' grados': ' degrees',
   // Tarjeta grande
   'Tiempo': 'Time', 'Tareas': 'Tasks', 'Cronómetro': 'Stopwatch',
@@ -99,7 +100,7 @@ const EN = {
   'Código QR con la dirección del panel': 'QR code with the panel address',
   'Abre la dirección en el navegador de la tablet.': 'Open the address in the tablet’s browser.',
   'En un iPad: Compartir, Añadir a pantalla de inicio, para tenerlo a pantalla completa.': 'On an iPad: Share, Add to Home Screen, to have it full screen.',
-  'Si Windows pregunta por el cortafuegos, permítelo en redes privadas.': 'If Windows asks about the firewall, allow it on private networks.',
+  'Si el ordenador pregunta por el cortafuegos, permítelo en redes privadas.': 'If your computer asks about the firewall, allow it on private networks.',
   'Para editar los atajos, mantén pulsado cualquiera de ellos.': 'To edit the shortcuts, press and hold any of them.',
   'No se ha encontrado la red de este PC. Comprueba que está conectado a la wifi y vuelve a abrir esta página.': 'Could not find this PC’s network. Check that it is connected to wifi and open this page again.',
   // Errores que devuelve el servidor

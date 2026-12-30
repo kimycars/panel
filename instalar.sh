@@ -1,0 +1,69 @@
+#!/bin/sh
+# Instalador del panel para Mac y Linux. Se lanza con:
+#   curl -fsSL https://www.kimycars.com/panel/instalar.sh | sh
+# 1. Descarga el panel de GitHub a ~/Library/Application Support/Panel (Mac) o ~/.local/share/panel (Linux).
+#    Los ajustes y el código de acceso de una instalación anterior se conservan.
+# 2. Si no hay Node.js 18 o más nuevo, descarga la versión LTS oficial de nodejs.org dentro de esa carpeta.
+# 3. Conecta Claude Code y el arranque con el sistema (configurar.js).
+# 4. Arranca el panel y abre en el navegador la página con el código QR para la tablet.
+# Para quitarlo: sh "<carpeta>/desinstalar.sh"
+set -eu
+
+case "${LANG:-}${LC_ALL:-}" in es*) ES=1 ;; *) ES=0 ;; esac
+m() { if [ "$ES" = 1 ]; then echo "$1"; else echo "$2"; fi; }
+
+SO=$(uname -s)
+case "$SO" in
+  Darwin) DESTINO="$HOME/Library/Application Support/Panel"; PLAT=darwin ;;
+  Linux) DESTINO="${XDG_DATA_HOME:-$HOME/.local/share}/panel"; PLAT=linux ;;
+  *) m "Este instalador es para Mac y Linux. En Windows usa el .exe." "This installer is for Mac and Linux. On Windows use the .exe."; exit 1 ;;
+esac
+case "$(uname -m)" in
+  x86_64|amd64) ARQ=x64 ;;
+  arm64|aarch64) ARQ=arm64 ;;
+  *) m "Procesador no compatible: $(uname -m)" "Unsupported processor: $(uname -m)"; exit 1 ;;
+esac
+
+m "Instalando el panel en $DESTINO" "Installing the panel in $DESTINO"
+mkdir -p "$DESTINO"
+
+# Si ya estaba en marcha, se para para poder copiar encima (el servidor apunta su número de proceso en panel.pid).
+if [ -f "$DESTINO/panel.pid" ]; then kill "$(cat "$DESTINO/panel.pid")" 2>/dev/null || true; sleep 1; fi
+
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+# PANEL_TAR permite probar el instalador con una copia local (file://...).
+curl -fsSL "${PANEL_TAR:-https://github.com/kimycars/panel/archive/refs/heads/main.tar.gz}" -o "$TMP/panel.tar.gz"
+tar -xzf "$TMP/panel.tar.gz" -C "$TMP"
+# Se copia todo menos lo que es del usuario (config.json, token.txt) y lo que solo sirve en Windows.
+( cd "$TMP"/panel-main && tar -cf - --exclude=config.json --exclude=token.txt --exclude=panel.pid --exclude='*.cmd' --exclude='*.vbs' --exclude=instalador . ) | ( cd "$DESTINO" && tar -xf - )
+
+# Node.js: el del sistema si es 18 o más nuevo; si no, uno propio dentro de la carpeta del panel.
+NODE=""
+if command -v node >/dev/null 2>&1 && [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 18 ]; then NODE=$(command -v node); fi
+if [ -z "$NODE" ] && [ -x "$DESTINO/node/bin/node" ]; then NODE="$DESTINO/node/bin/node"; fi
+if [ -z "$NODE" ]; then
+  m "No hay Node.js: descargando la versión LTS de nodejs.org..." "Node.js not found: downloading the LTS version from nodejs.org..."
+  curl -fsSL https://nodejs.org/dist/index.json -o "$TMP/node.json"
+  LTS=$(tr '{' '\n' < "$TMP/node.json" | grep '"lts":"' | head -1 | sed 's/.*"version":"\([^"]*\)".*/\1/')
+  curl -fsSL "https://nodejs.org/dist/$LTS/node-$LTS-$PLAT-$ARQ.tar.gz" -o "$TMP/node.tar.gz"
+  rm -rf "$DESTINO/node" && mkdir -p "$DESTINO/node"
+  tar -xzf "$TMP/node.tar.gz" -C "$DESTINO/node" --strip-components=1
+  NODE="$DESTINO/node/bin/node"
+fi
+echo "Node.js: $NODE"
+
+cd "$DESTINO"
+"$NODE" configurar.js
+
+# En Mac lo arranca el LaunchAgent que acaba de crear configurar.js; en Linux se arranca aquí, sin ventana.
+if [ "$PLAT" = linux ]; then nohup "$NODE" server.js >/dev/null 2>&1 & fi
+i=0; while [ ! -f token.txt ] && [ $i -lt 40 ]; do sleep 0.25; i=$((i + 1)); done
+sleep 1
+PUERTO=$("$NODE" -p 'require("./config.json").puerto')
+URL="http://localhost:$PUERTO/conectar.html?t=$(cat token.txt)"
+if [ "$PLAT" = darwin ]; then open "$URL"; else xdg-open "$URL" >/dev/null 2>&1 || true; fi
+m "Listo. Abre esta dirección si no se ha abierto sola y escanea el QR con la tablet:" "Done. Open this address if it didn't open by itself and scan the QR with your tablet:"
+echo "  $URL"
+if [ "$PLAT" = linux ]; then m "Para las teclas, lo que suena y el volumen hacen falta xdotool, playerctl y wpctl o pactl." "Keys, now playing and volume need xdotool, playerctl and wpctl or pactl."; fi
+m "Para desinstalar: sh \"$DESTINO/desinstalar.sh\"" "To uninstall: sh \"$DESTINO/desinstalar.sh\""

@@ -10,7 +10,8 @@ Está hecho para cambiarlo. Abre la carpeta con Claude Code (o cualquier agente)
 
 ## Qué necesitas
 
-- Windows 10 u 11. Lo que toca el PC (música, volumen, teclas) usa PowerShell. Mac y Linux, más adelante.
+- Windows 10 u 11, o Linux. En Linux, la música, el volumen y las teclas necesitan `playerctl`, `wpctl` o `pactl`, y `xdotool` (X11) o `ydotool` (Wayland). Mac: en marcha, sin probar.
+- Medidor de la GPU: cualquier marca. NVIDIA da más detalle; en AMD e Intel enseña el uso y la memoria de vídeo.
 - Node.js 18 o más nuevo.
 - Una gráfica NVIDIA para el medidor de GPU (`nvidia-smi`). Sin ella, ese medidor sale sin datos.
 - La temperatura de la CPU necesita LibreHardwareMonitor como administrador (`lhm-arranque.ps1` lo deja listo). Es opcional.
@@ -19,6 +20,7 @@ Está hecho para cambiarlo. Abre la carpeta con Claude Code (o cualquier agente)
 
 1. Doble clic en `Instalar.cmd`. Lo copia a `%LOCALAPPDATA%\Panel`, descarga Node.js si no lo tienes, conecta Claude Code, lo deja arrancando con Windows y abre una página con un código QR. Para quitarlo, `Desinstalar.cmd` en esa carpeta. Sin instalar: `node server.js` escribe la dirección con el código de acceso.
 2. En la tablet, en la misma wifi, escanea el QR o abre la dirección completa en el navegador. En un iPad o iPhone, en Safari: Compartir, Añadir a pantalla de inicio. En Android, mantén pulsado un atajo, toca Personalizar y elige Descargar la app y después Abrir en la app: muestra el panel a pantalla completa y deja la pantalla encendida (la app es `public/panel.apk`, hecha desde `android/` con `android/construir.sh`).
+   En Linux: `curl -fsSL https://www.kimycars.com/panel/instalar.sh | sh`. Lo instala en `~/.local/share/panel`, descarga Node.js si hace falta y arranca al entrar en el escritorio. Para quitarlo: `sh ~/.local/share/panel/desinstalar.sh`.
 3. La primera vez, Windows pregunta por el cortafuegos: permítelo en redes privadas.
 
 El código vive en `token.txt`. No lo compartas: quien lo tenga puede pulsar tus atajos.

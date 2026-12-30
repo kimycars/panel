@@ -9,6 +9,7 @@ const crypto = require('crypto');
 const { spawn, exec } = require('child_process');
 
 const ROOT = __dirname;
+const WIN = process.platform === 'win32';
 const HOME = os.homedir();
 const CFG_FILE = path.join(ROOT, 'config.json');
 // config.json es del usuario y no va en el repositorio: la primera vez se copia del ejemplo.
@@ -17,6 +18,9 @@ const NOMBRES_EN = { Navegador: 'Browser', Documentos: 'Documents', Descargas: '
 if (!fs.existsSync(CFG_FILE)) {
   const ej = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.ejemplo.json'), 'utf8'));
   if (M('es', 'en') === 'en') for (const a of ej.atajos || []) a.nombre = NOMBRES_EN[a.nombre] || a.nombre;
+  // En Linux, los atajos de ejemplo que son de Windows se cambian por su equivalente.
+  const LINUX = { claude: { valor: 'https://claude.ai' }, captura: { valor: 'print' }, bloquear: { valor: 'loginctl lock-session' } };
+  if (process.platform === 'linux') for (const a of ej.atajos || []) Object.assign(a, LINUX[a.id] || {});
   fs.writeFileSync(CFG_FILE, JSON.stringify(ej, null, 2));
 }
 const STATE_DIR = path.join(HOME, '.claude', 'panel-state');
@@ -31,11 +35,14 @@ const TOKEN = fs.readFileSync(TOKEN_FILE, 'utf8').trim();
 // El instalador y Desinstalar.cmd paran el panel con este número de proceso.
 fs.writeFileSync(path.join(ROOT, 'panel.pid'), String(process.pid));
 
-// ---------- Agente PowerShell persistente (agent.ps1): teclas, volumen, lo que suena ----------
+// ---------- Agente persistente: teclas, volumen, lo que suena ----------
+// Windows usa agent.ps1 (PowerShell); Mac y Linux, agent-unix.js con las herramientas de cada sistema.
 let agent, buf = '', seq = 0;
 const pending = new Map();
 function startAgent() {
-  agent = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(ROOT, 'agent.ps1')], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+  agent = WIN
+    ? spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(ROOT, 'agent.ps1')], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true })
+    : spawn(process.execPath, [path.join(ROOT, 'agent-unix.js')], { stdio: ['pipe', 'pipe', 'ignore'] });
   agent.stdout.setEncoding('utf8');
   agent.stdout.on('data', (d) => {
     buf += d;
@@ -60,11 +67,11 @@ function pedir(cmd, arg = '') {
 }
 
 const VK = { win: 0x5b, ctrl: 0x11, shift: 0x10, alt: 0x12, tab: 0x09, enter: 0x0d, esc: 0x1b, space: 0x20,
-  playpause: 0xb3, next: 0xb0, prev: 0xb1 };
+  playpause: 0xb3, next: 0xb0, prev: 0xb1, print: 0x2c };
 function teclas(combo) {
   const codes = combo.toLowerCase().split('+').map((k) => VK[k] ?? (k.length === 1 ? k.toUpperCase().charCodeAt(0) : null));
   if (codes.some((c) => c == null)) return false;
-  pedir('key', codes.join(','));
+  pedir('key', WIN ? codes.join(',') : combo.toLowerCase());
   return true;
 }
 
@@ -122,7 +129,7 @@ async function accion(a) {
   if (a.tipo === 'abrir') return hecho(await pedir('open', a.valor.replace(/^~(?=[\\/]|$)/, HOME)));
   // Abre la app si no está en marcha; si lo está, la cierra del todo (también de la bandeja de iconos ocultos).
   if (a.tipo === 'alternar') return hecho(await pedir('toggle', a.proceso + '|' + a.valor));
-  if (a.tipo === 'comando') { exec(a.valor, { shell: 'cmd.exe' }); return true; }
+  if (a.tipo === 'comando') { exec(a.valor, { shell: WIN ? 'cmd.exe' : true }); return true; }
   return false;
 }
 
@@ -146,8 +153,10 @@ const cpuHist = [];
 // La wifi ya no se lee: en Windows 11 "netsh wlan" cuenta como acceso a la ubicación y salía el aviso
 // constante de "una app está usando tu ubicación". La tarjeta de wifi se quitó del panel.
 
-// GPU NVIDIA: nvidia-smi en bucle, una línea cada 2 s.
-let gpu = null;
+// GPU. NVIDIA: nvidia-smi en bucle, una línea cada 2 s (Windows y Linux).
+// Si no hay nvidia-smi, cualquier otra marca: en Windows los contadores del sistema (gpu-win.ps1),
+// en Linux los ficheros del driver en /sys/class/drm y en Mac ioreg. Mientras nvidia-smi da datos, manda él.
+let gpu = null, gpuNvidia = 0;
 function startGpu() {
   const q = 'name,utilization.gpu,temperature.gpu,memory.used,memory.total,power.draw,power.limit,fan.speed,clocks.gr';
   const p = spawn('nvidia-smi', ['--query-gpu=' + q, '--format=csv,noheader,nounits', '-lms', '2000'], { windowsHide: true });
@@ -164,17 +173,64 @@ function startGpu() {
       const n = (x) => (x !== '' && Number.isFinite(Number(x)) ? Number(x) : null);
       if (n(uso) == null || n(temp) == null) continue;
       gpu = { nombre, uso: n(uso), temp: n(temp), vram: n(vramUsada), vramTotal: n(vramTotal), w: n(w), wMax: n(wMax), fan: n(fan), mhz: n(mhz) };
+      gpuNvidia = Date.now();
     }
   });
-  p.on('error', () => { gpu = null; });
-  p.on('exit', () => setTimeout(startGpu, 10000));
+  p.on('error', () => {});
+  // Sin nvidia-smi (otra marca), se reintenta cada minuto por si se instala el driver.
+  p.on('exit', () => setTimeout(startGpu, gpuNvidia ? 10000 : 60000));
 }
 startGpu();
+const nvidiaViva = () => Date.now() - gpuNvidia < 8000;
+let gpuLhmTemp = null; // temperatura de una GPU que no es NVIDIA, si LibreHardwareMonitor la da (Windows)
+function ponerGpu(g) { if (!nvidiaViva()) gpu = g ? { temp: gpuLhmTemp, w: null, wMax: null, fan: null, mhz: null, ...g } : null; }
+if (WIN) {
+  const arrancar = () => {
+    if (nvidiaViva()) return setTimeout(arrancar, 30000);
+    const p = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(ROOT, 'gpu-win.ps1')], { stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true });
+    let r = '';
+    p.stdout.setEncoding('utf8');
+    p.stdout.on('data', (d) => {
+      r += d; const l = r.split('\n'); r = l.pop();
+      for (const x of l) { try { ponerGpu(JSON.parse(x)); } catch {} }
+      if (nvidiaViva()) p.kill();
+    });
+    p.on('exit', () => setTimeout(arrancar, 10000));
+  };
+  setTimeout(arrancar, 8000);
+} else {
+  const leerF = (f) => { try { return fs.readFileSync(f, 'utf8').trim(); } catch { return null; } };
+  const num = (x) => (x != null && x !== '' && Number.isFinite(Number(x)) ? Number(x) : null);
+  setInterval(async () => {
+    if (nvidiaViva()) return;
+    if (process.platform === 'darwin') {
+      // ioreg da el uso de la GPU sin permisos de administrador (Apple Silicon e Intel). La temperatura no.
+      const out = await new Promise((ok) => exec('ioreg -r -d 1 -w 0 -c IOAccelerator', (e, o) => ok(e ? '' : o)));
+      const uso = out.match(/"Device Utilization %"=(\d+)/), mem = out.match(/"In use system memory"=(\d+)/), mod = out.match(/"model"\s*=\s*"([^"]+)"/);
+      return ponerGpu(uso ? { nombre: mod ? mod[1] : 'GPU', uso: Number(uso[1]), vram: mem ? Math.round(Number(mem[1]) / 1048576) : null, vramTotal: null } : null);
+    }
+    // Linux: la primera tarjeta que diga cuánto se usa (AMD y las Intel recientes lo dan en gpu_busy_percent).
+    for (const c of carpetas('/sys/class/drm').filter((d) => /^card\d+$/.test(d))) {
+      const dev = '/sys/class/drm/' + c + '/device';
+      const uso = num(leerF(dev + '/gpu_busy_percent'));
+      if (uso == null) continue;
+      const hw = carpetas(dev + '/hwmon')[0];
+      const t = hw ? num(leerF(dev + '/hwmon/' + hw + '/temp1_input')) : null;
+      const w = hw ? num(leerF(dev + '/hwmon/' + hw + '/power1_average')) : null;
+      const vendor = { '0x1002': 'AMD', '0x8086': 'Intel' }[leerF(dev + '/vendor')] || 'GPU';
+      const mb = (x) => (num(x) == null ? null : Math.round(num(x) / 1048576));
+      return ponerGpu({ nombre: leerF(dev + '/product_name') || vendor, uso, temp: t != null ? t / 1000 : null, w: w != null ? w / 1e6 : null,
+        vram: mb(leerF(dev + '/mem_info_vram_used')), vramTotal: mb(leerF(dev + '/mem_info_vram_total')) });
+    }
+    ponerGpu(null);
+  }, 2000);
+}
 
 // Temperatura de la CPU: la lee LibreHardwareMonitor (arranca con Windows como administrador, ver lhm-arranque.ps1)
 // y la sirve en http://localhost:8085/data.json. Se usa "CPU Package" y "Core Max".
 let cpuTemp = null;
 setInterval(async () => {
+  if (!WIN) return leerTempUnix();
   try {
     const r = await fetch('http://localhost:8085/data.json', { signal: AbortSignal.timeout(1500) });
     const j = await r.json();
@@ -182,9 +238,25 @@ setInterval(async () => {
     const walk = (n) => { if (n.SensorId) found[n.SensorId] = parseFloat(String(n.Value).replace(',', '.')); (n.Children || []).forEach(walk); };
     walk(j);
     const pkg = Object.keys(found).find((k) => /\/(intel|amd)cpu\/0\/temperature\//.test(k) && /temperature\/12$|tctl|package/i.test(k)) || '/intelcpu/0/temperature/12';
+    const gt = Object.keys(found).find((k) => /\/(amdgpu|gpu-amd|intelgpu|gpu-intel)[^/]*\/\d+\/temperature\//i.test(k));
+    gpuLhmTemp = gt && Number.isFinite(found[gt]) ? found[gt] : null;
+    if (gpu && !nvidiaViva()) gpu.temp = gpuLhmTemp;
     cpuTemp = Number.isFinite(found[pkg]) ? { temp: found[pkg], max: found['/intelcpu/0/temperature/0'] ?? null } : null;
   } catch { cpuTemp = null; }
 }, 2000);
+
+// Linux: temperatura de la CPU en /sys/class/hwmon (coretemp en Intel, k10temp en AMD). En Mac no se lee sin permisos de administrador.
+function leerTempUnix() {
+  if (process.platform !== 'linux') return;
+  for (const h of carpetas('/sys/class/hwmon')) {
+    const d = '/sys/class/hwmon/' + h;
+    let nom = ''; try { nom = fs.readFileSync(d + '/name', 'utf8').trim(); } catch {}
+    if (!/coretemp|k10temp|zenpower|cpu_thermal/.test(nom)) continue;
+    const temps = fs.readdirSync(d).filter((f) => /^temp\d+_input$/.test(f)).map((f) => Number(fs.readFileSync(d + '/' + f, 'utf8')) / 1000).filter(Number.isFinite);
+    if (temps.length) { cpuTemp = { temp: temps[0], max: temps.length > 1 ? Math.max(...temps) : null }; return; }
+  }
+  cpuTemp = null;
+}
 
 // Red: bytes por segundo (bajada y subida) y ping a 1.1.1.1.
 let net = { down: 0, up: 0 }, lastNet = null, ping = null;
@@ -198,14 +270,15 @@ async function leerRed() {
 }
 setInterval(leerRed, 2000);
 setInterval(() => {
-  exec('ping -n 1 -w 1000 1.1.1.1', { windowsHide: true }, (err, out) => {
-    const m = (out || '').match(/(?:tiempo|time)[=<]\s*(\d+)\s*ms/i);
-    ping = m ? Number(m[1]) : null;
+  exec(WIN ? 'ping -n 1 -w 1000 1.1.1.1' : process.platform === 'darwin' ? 'ping -c 1 -t 2 1.1.1.1' : 'ping -c 1 -W 1 1.1.1.1', { windowsHide: true }, (err, out) => {
+    // Windows da milisegundos enteros (time=5ms); Mac y Linux, con decimales (time=5.28 ms).
+    const m = (out || '').match(/(?:tiempo|time)[=<]\s*(\d+(?:[.,]\d+)?)\s*ms/i);
+    ping = m ? Math.round(Number(m[1].replace(',', '.'))) : null;
   });
 }, 3000);
 
 function disco() {
-  try { const s = fs.statfsSync('C:\\'); return { libre: Math.round(s.bavail * s.bsize / 1073741824), total: Math.round(s.blocks * s.bsize / 1073741824) }; } catch { return null; }
+  try { const s = fs.statfsSync(WIN ? 'C:\\' : '/'); return { libre: Math.round(s.bavail * s.bsize / 1073741824), total: Math.round(s.blocks * s.bsize / 1073741824) }; } catch { return null; }
 }
 
 const vivo = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
@@ -332,7 +405,7 @@ function tiempo() {
 function estado() {
   return {
     ahora: Date.now(),
-    pc: { cpu: cpuPct, cpuTemp, gpu, net, ping, disco: disco(), ram: Math.round(100 * (1 - os.freemem() / os.totalmem())), ramTotal: Math.round(os.totalmem() / 1073741824), uptime: os.uptime() },
+    pc: { so: process.platform, cpu: cpuPct, cpuTemp, gpu, net, ping, disco: disco(), ram: Math.round(100 * (1 - os.freemem() / os.totalmem())), ramTotal: Math.round(os.totalmem() / 1073741824), uptime: os.uptime() },
     sesiones: sesiones(),
     tiempo: tiempo(),
     panel: panel(),
@@ -458,7 +531,7 @@ http.createServer((req, res) => {
     }
     if (url.pathname === '/api/cover') {
       if (!cover) { res.writeHead(404); return res.end(); }
-      res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400' });
+      res.writeHead(200, { 'Content-Type': b[0] === 0x3c ? 'image/svg+xml' : 'image/png', 'Cache-Control': 'max-age=86400' });
       return res.end(cover);
     }
     if (url.pathname === '/api/visto' && req.method === 'POST') {

@@ -10,7 +10,8 @@ It is made to be changed. Open the folder with Claude Code (or any agent) and as
 
 ## What you need
 
-- Windows 10 or 11. The parts that control the PC (music, volume, keys) use PowerShell. Mac and Linux, later.
+- Windows 10 or 11, or Linux. On Linux, music, volume and keys need `playerctl`, `wpctl` or `pactl`, and `xdotool` (X11) or `ydotool` (Wayland). Mac: in progress, untested.
+- GPU meter: any brand. NVIDIA gives the most detail; on AMD and Intel it shows use and video memory.
 - Node.js 18 or newer.
 - An NVIDIA graphics card for the GPU gauge (`nvidia-smi`). Without one, that gauge shows no data.
 - The CPU temperature needs LibreHardwareMonitor running as administrator (`lhm-arranque.ps1` sets it up). It is optional.
@@ -19,6 +20,7 @@ It is made to be changed. Open the folder with Claude Code (or any agent) and as
 
 1. Double-click `Instalar.cmd`. It copies the panel to `%LOCALAPPDATA%\Panel`, downloads Node.js if you don't have it, connects your agents, sets it to start with Windows and opens a page with a QR code. To remove it, run `Desinstalar.cmd` in that folder. Without installing: `node server.js` prints the address with the access code.
 2. On the tablet, on the same wifi, scan the QR code or open the full address in the browser. On an iPad or iPhone, in Safari: Share, Add to Home Screen. On Android, press and hold a shortcut, tap Customize and choose Download the app, then Open in the app: it shows the panel full screen and keeps the screen on (the app is `public/panel.apk`, built from `android/` with `android/construir.sh`).
+   On Linux: `curl -fsSL https://www.kimycars.com/panel/instalar.sh | sh`. It installs to `~/.local/share/panel`, downloads Node.js if needed and starts with your desktop session. To remove it: `sh ~/.local/share/panel/desinstalar.sh`.
 3. The first time, Windows asks about the firewall: allow it on private networks.
 
 The access code lives in `token.txt`. Don't share it: anyone who has it can press your shortcuts.

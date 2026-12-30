@@ -59,8 +59,41 @@ function agentes() {
   console.log(codexFuera ? M('Codex: sin hooks del panel.', 'Codex: panel hooks removed.') : M('Codex: conectado. Abre Codex y aprueba los hooks del panel en /hooks.', 'Codex: connected. Open Codex and approve the panel hooks in /hooks.'));
 }
 
+// Mac: un LaunchAgent que arranca el panel al entrar y lo vuelve a abrir si se cae.
+function arranqueMac() {
+  const f = path.join(os.homedir(), 'Library', 'LaunchAgents', 'com.kimycars.panel.plist');
+  const { execFileSync } = require('child_process');
+  try { execFileSync('launchctl', ['unload', f], { stdio: 'ignore' }); } catch {}
+  if (quitar) { fs.rmSync(f, { force: true }); return console.log(M('Arranque con el Mac: quitado.', 'Start with the Mac: removed.')); }
+  const x = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.kimycars.panel</string>
+  <key>ProgramArguments</key><array><string>${x(process.execPath)}</string><string>server.js</string></array>
+  <key>WorkingDirectory</key><string>${x(DIR)}</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+</dict></plist>
+`);
+  try { execFileSync('launchctl', ['load', f]); } catch {}
+  console.log(M('Arranque con el Mac: listo.', 'Start with the Mac: done.'));
+}
+
+// Linux: una entrada en ~/.config/autostart, que abren al entrar los escritorios habituales (GNOME, KDE, XFCE…).
+function arranqueLinux() {
+  const f = path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'autostart', 'panel.desktop');
+  if (quitar) { fs.rmSync(f, { force: true }); return console.log(M('Arranque con el sistema: quitado.', 'Start with the system: removed.')); }
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, ['[Desktop Entry]', 'Type=Application', 'Name=Panel', 'Comment=Panel para la tablet (lo creó configurar.js)',
+    `Exec=sh -c 'cd "${DIR}" && exec "${process.execPath}" server.js'`, 'X-GNOME-Autostart-enabled=true', 'NoDisplay=true', ''].join('\n'));
+  console.log(M('Arranque con el sistema: listo.', 'Start with the system: done.'));
+}
+
 function arranque() {
-  if (process.platform !== 'win32') return console.log(M('Arranque con el sistema: de momento solo en Windows.', 'Start with the system: Windows only for now.'));
+  if (process.platform === 'darwin') return arranqueMac();
+  if (process.platform !== 'win32') return arranqueLinux();
   const inicio = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'panel.vbs');
   if (quitar) { fs.rmSync(inicio, { force: true }); return console.log(M('Arranque con Windows: quitado.', 'Start with Windows: removed.')); }
   fs.writeFileSync(inicio, [

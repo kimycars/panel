@@ -911,8 +911,11 @@ const lvl = (v, a, b) => (v == null ? 0 : v >= b ? 2 : v >= a ? 1 : 0);
 const rate = (b) => (b >= 1048576 ? decimal(b / 1048576) + ' MB/s' : Math.round(b / 1024) + ' KB/s');
 function renderPC(pc) {
   const g = pc.gpu, ct = pc.cpuTemp, ping = pc.ping;
-  gauge('gCpu', pc.cpu, ct ? (ct.max != null ? tr('Núcleo más caliente {x}', { x: Math.round(ct.max) + '\u00a0°C' }) : '') : tr('Abre LibreHardwareMonitor'), lvl(pc.cpu, 75, 92), ct ? ct.temp : null, ct ? lvl(ct.temp, 75, 88) : 0);
-  if (g) gauge('gGpu', g.uso, [g.mhz ? g.mhz + ' MHz' : '', g.w != null ? Math.round(g.w) + ' W' : '', g.fan != null ? tr('ventilador {x} %', { x: g.fan }) : ''].filter(Boolean).join(', '), lvl(g.uso, 80, 97), g.temp, lvl(g.temp, 72, 83));
+  gauge('gCpu', pc.cpu, ct ? (ct.max != null ? tr('Núcleo más caliente {x}', { x: Math.round(ct.max) + '\u00a0°C' }) : '') : (pc.so && pc.so !== 'win32' ? '' : tr('Abre LibreHardwareMonitor')), lvl(pc.cpu, 75, 92), ct ? ct.temp : null, ct ? lvl(ct.temp, 75, 88) : 0);
+  // Las GPU que no son NVIDIA no dan reloj, vatios ni ventilador: entonces el pie dice la memoria de vídeo usada.
+  const pieGpu = g && ([g.mhz ? g.mhz + ' MHz' : '', g.w != null ? Math.round(g.w) + ' W' : '', g.fan != null ? tr('ventilador {x} %', { x: g.fan }) : ''].filter(Boolean).join(', ')
+    || (g.vram != null ? tr('{x} de memoria', { x: decimal(g.vram / 1024) + (g.vramTotal ? '/' + decimal(g.vramTotal / 1024) : '') + ' GB' }) : g.nombre || ''));
+  if (g) gauge('gGpu', g.uso, pieGpu, lvl(g.uso, 80, 97), g.temp, lvl(g.temp, 72, 83));
   else gauge('gGpu', null, tr('Sin datos de la GPU'), 0, null, 0);
   gauge('gRam', pc.ram, tr('de {n} GB', { n: pc.ramTotal }), lvl(pc.ram, 80, 92));
   gauge('gNet', ping, '↓ ' + rate(pc.net ? pc.net.down : 0) + '  ↑ ' + rate(pc.net ? pc.net.up : 0), ping == null ? 2 : lvl(ping, 60, 120));
