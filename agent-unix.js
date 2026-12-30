@@ -33,7 +33,8 @@ async function carpetaReal(ruta) {
   return d && d !== os.homedir() && fs.existsSync(d) ? d : null;
 }
 async function abrir(que) {
-  if (MAC) return lanzar('open', [que]);
+  // Mac: si la carpeta no existe, se avisa (open falla en silencio porque el panel no espera su respuesta).
+  if (MAC) return que.startsWith('/') && !fs.existsSync(que) ? false : lanzar('open', [que]);
   if (que.startsWith('/')) { const r = await carpetaReal(que); return r ? lanzar('xdg-open', [r]) : false; }
   if (/^[a-z][a-z0-9+.-]*:/i.test(que) || fs.existsSync(que)) return lanzar('xdg-open', [que]);
   for (const c of que === 'calc' ? CALC : [que]) if (await lanzar(c, [])) return true;
@@ -78,9 +79,11 @@ async function tecla(combo) {
 // ---------- Lo que suena ----------
 // En Mac se pregunta a Spotify y a Música, solo si ya están abiertas (si no, osascript las abriría).
 const APPS_MAC = ['Spotify', 'Music'];
+let reproductor = null; // el reproductor que enseña el panel, para mandarle play, siguiente y anterior
 async function abiertaMac(app) { return ((await run('pgrep', ['-x', app])) || '').trim() !== ''; }
 async function reproductorMac(orden) {
-  for (const app of APPS_MAC) if (await abiertaMac(app)) return osa(`tell application "${app}" to ${orden}`);
+  // Primero la app que enseña el panel; si aún no hay ninguna, la primera abierta.
+  for (const app of reproductor && MAC ? [reproductor] : APPS_MAC) if (await abiertaMac(app)) return osa(`tell application "${app}" to ${orden}`);
   return null;
 }
 let ultimaClave = '';
@@ -92,7 +95,6 @@ async function caratula(url) {
     return Buffer.from(await r.arrayBuffer()).toString('base64');
   } catch { return ''; }
 }
-let reproductor = null; // el que enseña el panel (Linux)
 async function media() {
   let m = null;
   if (MAC) {
@@ -106,6 +108,7 @@ async function media() {
       end tell`);
       if (!s || !s.trim()) continue;
       const [estado, titulo, artista, album, d, pos, arteUrl] = s.trim().split('\t');
+      reproductor = app;
       m = { titulo, artista, album, app, sonando: estado === 'playing', pos: parseFloat(pos.replace(',', '.')) || 0, dur: parseFloat(d.replace(',', '.')) || 0, arte: arteUrl };
       break;
     }

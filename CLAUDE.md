@@ -2,6 +2,8 @@
 
 Panel de mando para una tablet que se conecta al PC por la wifi. Lee esto antes de cambiar nada. Los textos de la interfaz van en español.
 
+**Regla: todo arreglo se hace en los tres sistemas (Windows, Linux y Mac).** Si un fallo aparece en uno, se revisa y se arregla también en los otros dos (`agent.ps1` para Windows, `agent-unix.js` para Linux y Mac) en el mismo cambio. Kimy lo pidió el 30-12-2026, después de arreglar solo Windows un fallo que un probador había visto en Linux.
+
 ## Piezas
 
 - `server.js`: servidor HTTP de Node sin dependencias. Sirve `public/` y la API (`/api/estado` cada 1,5 s, `/api/accion`, `/api/atajos`, audio, avisos). Todo pide el código de `token.txt`.
