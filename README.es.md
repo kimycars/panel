@@ -50,3 +50,7 @@ Mantén pulsado cualquier atajo para editarlos: nombre, icono (cualquier nombre 
 - Trazados de circuitos: [julesr0y/f1-circuits-svg](https://github.com/julesr0y/f1-circuits-svg), CC BY 4.0, © Jules Roy, datos de OpenStreetMap.
 - Iconos: [Phosphor Icons](https://phosphoricons.com), MIT.
 - Las imágenes de fondo y de los coches están generadas con Gemini.
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE).

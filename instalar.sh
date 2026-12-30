@@ -68,12 +68,21 @@ if [ "$PLAT" = linux ]; then
     else m "No reconozco el gestor de paquetes: instala a mano playerctl, pactl, xdotool y ydotool." "Unknown package manager: install playerctl, pactl, xdotool and ydotool yourself."
     fi
   fi
-  # Wayland: ydotool escribe en /dev/uinput a través de su servicio ydotoold. Se deja el servicio arrancando con la sesión
-  # y una regla para que el usuario pueda usar /dev/uinput (vale desde el próximo inicio de sesión).
+  # Wayland: los atajos de teclado necesitan ydotool, que escribe en /dev/uinput a través de su servicio ydotoold.
+  # Es opcional: se pregunta. La regla udev con uaccess da acceso a /dev/uinput solo a quien tiene la sesión abierta,
+  # sin meter al usuario en el grupo input (que permitiría leer todos los teclados). Va con número menor que 73 para
+  # que la aplique la regla de uaccess del sistema.
+  ATAJOS=n
   if [ "${XDG_SESSION_TYPE:-}" = wayland ] && command -v ydotoold >/dev/null 2>&1; then
+    m "¿Activar los atajos de teclado del panel (copiar, captura, mostrar escritorio)? [s/N]" "Turn on the panel's keyboard shortcuts (copy, screenshot, show desktop)? [y/N]"
+    read -r RESP </dev/tty || RESP=""
+    case "$RESP" in s|S|y|Y|si|sí|yes) ATAJOS=s ;; esac
+  fi
+  if [ "$ATAJOS" = s ]; then
     SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO=sudo && { sudo -v </dev/tty || true; }
-    echo 'KERNEL=="uinput", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"' | $SUDO tee /etc/udev/rules.d/80-panel-uinput.rules >/dev/null || true
-    $SUDO usermod -aG input "$(id -un)" </dev/tty || true
+    $SUDO rm -f /etc/udev/rules.d/80-panel-uinput.rules
+    echo 'KERNEL=="uinput", TAG+="uaccess", OPTIONS+="static_node=uinput"' | $SUDO tee /etc/udev/rules.d/70-panel-uinput.rules >/dev/null || true
+    $SUDO udevadm control --reload-rules 2>/dev/null && $SUDO udevadm trigger --name-match=uinput 2>/dev/null || true
     # Ubuntu y Debian traen ya su servicio (ydotool.service); si no, se crea uno.
     if [ -f /usr/lib/systemd/user/ydotool.service ]; then systemctl --user enable --now ydotool.service 2>/dev/null || true
     else
@@ -93,8 +102,11 @@ if [ "$PLAT" = linux ]; then
     for red in 192.168.0.0/16 10.0.0.0/8 172.16.0.0/12; do $SUDO ufw allow from $red to any port 8787 proto tcp >/dev/null </dev/tty || true; done
     m "Cortafuegos: abierto el puerto 8787 para la red de casa." "Firewall: port 8787 opened for your home network."
   elif command -v firewall-cmd >/dev/null 2>&1 && firewall-cmd --state >/dev/null 2>&1; then
-    $SUDO firewall-cmd --permanent --add-port=8787/tcp >/dev/null </dev/tty && $SUDO firewall-cmd --reload >/dev/null </dev/tty || true
-    m "Cortafuegos: abierto el puerto 8787." "Firewall: port 8787 opened."
+    for red in 192.168.0.0/16 10.0.0.0/8 172.16.0.0/12; do
+      $SUDO firewall-cmd --permanent --add-rich-rule="rule family=ipv4 source address=$red port port=8787 protocol=tcp accept" >/dev/null </dev/tty || true
+    done
+    $SUDO firewall-cmd --reload >/dev/null </dev/tty || true
+    m "Cortafuegos: abierto el puerto 8787 para la red de casa." "Firewall: port 8787 opened for your home network."
   fi
 fi
 

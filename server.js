@@ -539,7 +539,7 @@ http.createServer((req, res) => {
     }
     if (url.pathname === '/api/cover') {
       if (!cover) { res.writeHead(404); return res.end(); }
-      res.writeHead(200, { 'Content-Type': b[0] === 0x3c ? 'image/svg+xml' : 'image/png', 'Cache-Control': 'max-age=86400' });
+      res.writeHead(200, { 'Content-Type': cover[0] === 0x3c ? 'image/svg+xml' : 'image/png', 'Cache-Control': 'max-age=86400' });
       return res.end(cover);
     }
     if (url.pathname === '/api/visto' && req.method === 'POST') {

@@ -50,3 +50,7 @@ Press and hold any shortcut to edit them: name, icon (any name from phosphoricon
 - Track outlines: [julesr0y/f1-circuits-svg](https://github.com/julesr0y/f1-circuits-svg), CC BY 4.0, © Jules Roy, OpenStreetMap data.
 - Icons: [Phosphor Icons](https://phosphoricons.com), MIT.
 - The background and car images were generated with Gemini.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
