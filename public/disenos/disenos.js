@@ -1,16 +1,16 @@
 // Diseños del panel. El panel es uno solo (index.html); cada diseño dice dónde va cada pieza (SITIOS),
 // cómo se dibujan los medidores (MEDIDORES) y qué hay detrás (FONDOS). Los colores y formas están en disenos.css.
 const DISENOS = [
+  ['neon', 'Ciberpunk', '#0b0014'], ['terminal', 'Terminal retro', '#1a1813'], ['nave', 'Nave espacial', '#02040b'], ['plano', 'Plano técnico', '#0e3765'],
+  ['paisaje', 'Paisaje', '#33225f'], ['habitacion', 'Habitación', '#1d4146'], ['jardin', 'Jardín japonés', '#efe7d6'], ['playa', 'Playa al atardecer', '#2c2a5a'],
   ['salpicadero', 'Salpicadero', '#1a0f0a'], ['monoplaza', 'Monoplaza', '#15161b'], ['superdeportivo', 'Superdeportivo', '#0b0c0e'],
-  ['hiperdeportivo', 'Hiperdeportivo', '#101215'], ['paisaje', 'Paisaje', '#33225f'], ['habitacion', 'Habitación', '#1d4146'],
-  ['jardin', 'Jardín japonés', '#efe7d6'], ['playa', 'Playa al atardecer', '#2c2a5a'],
-  ['terminal', 'Terminal retro', '#1a1813'], ['nave', 'Nave espacial', '#02040b'], ['neon', 'Ciberpunk', '#0b0014'], ['plano', 'Plano técnico', '#0e3765'],
+  ['hiperdeportivo', 'Hiperdeportivo', '#101215'],
 ];
 // Temáticas: quien instala elige una al empezar y el panel solo pasa por sus cuatro diseños. Sin elegir, salen todos.
 const TEMAS = {
-  coches: ['Coches', ['salpicadero', 'monoplaza', 'superdeportivo', 'hiperdeportivo']],
+  tech: ['Tech', ['neon', 'terminal', 'nave', 'plano']],
   calma: ['Calma', ['paisaje', 'habitacion', 'jardin', 'playa']],
-  tech: ['Tech', ['terminal', 'nave', 'neon', 'plano']],
+  coches: ['Coches', ['salpicadero', 'monoplaza', 'superdeportivo', 'hiperdeportivo']],
 };
 // Nombres en el idioma del panel (idioma.js).
 for (const d of DISENOS) d[1] = tr(d[1]);
