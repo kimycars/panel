@@ -2,7 +2,9 @@
 <resources>
   <string name="app">Panel</string>
   <string name="titulo">Connect to your panel</string>
-  <string name="ayuda">On your PC, open the QR page of the panel and scan it with this device. In the browser, press and hold a shortcut, tap Customize and choose Open in the app. You can also paste the full address here.</string>
+  <string name="ayuda">Scan the QR code shown on your PC with the camera. On the page that opens, tap «I have it: open in the app».
+
+Or paste here the address shown under the QR.</string>
   <string name="pista">http://192.168.1.20:8787/?t=…</string>
   <string name="conectar">Connect</string>
   <string name="error">Could not reach the panel. Check that the PC is on and on the same wifi.</string>
