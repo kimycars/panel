@@ -7,6 +7,7 @@
 // Hace copia del fichero de ajustes de cada agente antes de tocarlo y no borra nada que no haya puesto él.
 const fs = require('fs');
 const path = require('path');
+const M = require('./idioma-pc');
 const os = require('os');
 
 const DIR = __dirname;
@@ -29,7 +30,7 @@ const elegidos = iAg > 0 ? String(process.argv[iAg + 1] || '').split(',') : ['cl
 function leerAjustes(f = AJUSTES) {
   if (!fs.existsSync(f)) return {};
   const texto = fs.readFileSync(f, 'utf8');
-  try { return JSON.parse(texto); } catch { console.error('No se ha podido leer ' + f + ' (no es JSON válido). No se ha tocado nada.'); process.exit(1); }
+  try { return JSON.parse(texto); } catch { console.error(M('No se ha podido leer ' + f + ' (no es JSON válido). No se ha tocado nada.', 'Could not read ' + f + ' (not valid JSON). Nothing was changed.')); process.exit(1); }
 }
 
 // Pone (o quita) los hooks de este panel en un fichero de ajustes con el formato { hooks: { Evento: [{ hooks: [...] }] } }.
@@ -50,25 +51,25 @@ function agentes() {
   fs.mkdirSync(ESTADO, { recursive: true });
   const claudeFuera = quitar || !elegidos.includes('claude');
   ponerHooks(AJUSTES, HOOKS, 'claude', claudeFuera);
-  console.log(claudeFuera ? 'Claude Code: sin hooks del panel.' : 'Claude Code: conectado.');
+  console.log(claudeFuera ? M('Claude Code: sin hooks del panel.', 'Claude Code: panel hooks removed.') : M('Claude Code: conectado.', 'Claude Code: connected.'));
   const codexFuera = quitar || !elegidos.includes('codex');
   if (codexFuera && !fs.existsSync(AJUSTES_CODEX)) return;
   ponerHooks(AJUSTES_CODEX, HOOKS_CODEX, 'codex', codexFuera);
   // Codex no ejecuta un hook nuevo hasta que se aprueba: hay que abrir Codex y aprobarlo en /hooks.
-  console.log(codexFuera ? 'Codex: sin hooks del panel.' : 'Codex: conectado. Abre Codex y aprueba los hooks del panel en /hooks.');
+  console.log(codexFuera ? M('Codex: sin hooks del panel.', 'Codex: panel hooks removed.') : M('Codex: conectado. Abre Codex y aprueba los hooks del panel en /hooks.', 'Codex: connected. Open Codex and approve the panel hooks in /hooks.'));
 }
 
 function arranque() {
-  if (process.platform !== 'win32') return console.log('Arranque con el sistema: de momento solo en Windows.');
+  if (process.platform !== 'win32') return console.log(M('Arranque con el sistema: de momento solo en Windows.', 'Start with the system: Windows only for now.'));
   const inicio = path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'panel.vbs');
-  if (quitar) { fs.rmSync(inicio, { force: true }); return console.log('Arranque con Windows: quitado.'); }
+  if (quitar) { fs.rmSync(inicio, { force: true }); return console.log(M('Arranque con Windows: quitado.', 'Start with Windows: removed.')); }
   fs.writeFileSync(inicio, [
     "' Arranca el panel sin ventana al entrar en Windows. Lo creó configurar.js; bórralo para que no arranque.",
     'Set sh = CreateObject("WScript.Shell")',
     'sh.CurrentDirectory = "' + DIR + '"',
     'sh.Run """' + process.execPath + '"" server.js", 0, False',
   ].join('\r\n'));
-  console.log('Arranque con Windows: listo.');
+  console.log(M('Arranque con Windows: listo.', 'Start with Windows: done.'));
 }
 
 agentes();

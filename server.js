@@ -3,6 +3,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const M = require('./idioma-pc');
 const os = require('os');
 const crypto = require('crypto');
 const { spawn, exec } = require('child_process');
@@ -11,7 +12,13 @@ const ROOT = __dirname;
 const HOME = os.homedir();
 const CFG_FILE = path.join(ROOT, 'config.json');
 // config.json es del usuario y no va en el repositorio: la primera vez se copia del ejemplo.
-if (!fs.existsSync(CFG_FILE)) fs.copyFileSync(path.join(ROOT, 'config.ejemplo.json'), CFG_FILE);
+// La primera vez: los atajos de ejemplo, con los nombres en inglés si el PC no está en español.
+const NOMBRES_EN = { Navegador: 'Browser', Documentos: 'Documents', Descargas: 'Downloads', 'Mostrar escritorio': 'Show desktop', 'Captura de pantalla': 'Screenshot', Calculadora: 'Calculator', 'Bloquear el PC': 'Lock the PC' };
+if (!fs.existsSync(CFG_FILE)) {
+  const ej = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.ejemplo.json'), 'utf8'));
+  if (M('es', 'en') === 'en') for (const a of ej.atajos || []) a.nombre = NOMBRES_EN[a.nombre] || a.nombre;
+  fs.writeFileSync(CFG_FILE, JSON.stringify(ej, null, 2));
+}
 const STATE_DIR = path.join(HOME, '.claude', 'panel-state');
 const SESS_DIR = path.join(HOME, '.claude', 'sessions');
 
@@ -108,7 +115,7 @@ function sondearPuertos() {
 setInterval(sondearPuertos, 3000); sondearPuertos();
 
 // Devuelve true si el PC lo ha hecho; si no, el panel avisa.
-const hecho = (r) => { if (!r || r.error) console.error('Acción fallida:', r ? r.error : 'el agente no responde'); return !!r && !r.error; };
+const hecho = (r) => { if (!r || r.error) console.error(M('Acción fallida:', 'Action failed:'), r ? r.error : M('el agente no responde', 'the agent is not responding')); return !!r && !r.error; };
 async function accion(a) {
   if (a.puerto) { const v = vivos.get(a.id) || { on: false }; vivos.set(a.id, { on: v.on, cambiando: Date.now(), desde: v.on }); }
   if (a.tipo === 'teclas') return teclas(a.valor);
@@ -398,6 +405,7 @@ function panel() {
   return {
     tema: TEMAS.includes(p.tema) ? p.tema : null,
     tarjeta: TARJETAS.includes(p.tarjeta) ? p.tarjeta : 'tiempo',
+    idioma: ['es', 'en'].includes(p.idioma) ? p.idioma : 'auto',
     agentes: Array.isArray(p.agentes) && p.agentes.length ? p.agentes.filter((a) => AGENTES.includes(a)) : ['claude'],
     tareas: Array.isArray(c.tareas) ? c.tareas : [],
     crono: c.crono && typeof c.crono === 'object' ? c.crono : { inicio: null, acumulado: 0 },
@@ -408,6 +416,7 @@ function guardarPanel(x) {
   const c = cfg(), p = c.panel || {}, antes = JSON.stringify(panel().agentes);
   if ('tema' in x) { if (!TEMAS.includes(x.tema)) return 'Temática no válida'; p.tema = x.tema; }
   if ('tarjeta' in x) { if (!TARJETAS.includes(x.tarjeta)) return 'Tarjeta no válida'; p.tarjeta = x.tarjeta; }
+  if ('idioma' in x) { if (!['auto', 'es', 'en'].includes(x.idioma)) return 'Idioma no válido'; p.idioma = x.idioma; }
   if ('agentes' in x) {
     const a = Array.isArray(x.agentes) ? AGENTES.filter((n) => x.agentes.includes(n)) : [];
     if (!a.length) return 'Elige al menos un agente';
@@ -531,6 +540,6 @@ http.createServer((req, res) => {
     res.end(data);
   });
 }).listen(cfg().puerto, '0.0.0.0', () => {
-  console.log('Panel listo. Abre en el iPad:');
+  console.log(M('Panel listo. Abre en la tablet:', 'Panel ready. Open on your tablet:'));
   direcciones().forEach((ip) => console.log(`  http://${ip}:${cfg().puerto}/?t=${TOKEN}`));
 });

@@ -681,3 +681,8 @@ body.alert .app.escena[data-d="monoplaza"] { & .claude > .placa { background: va
   & .date, & .sys { text-align: left; } & .cover, & .cover * { border-radius: 50%; overflow: hidden; }
 }
 
+
+/* Inglés: los rótulos que pone el CSS (idioma.js pone lang="en" en <html>). */
+html:lang(en) .app.escena[data-d="superdeportivo"] .mando .tapa::before { content: "Volume"; }
+html:lang(en) .app.escena[data-d="jardin"] .np > .placa::before { content: "Playing"; }
+html:lang(en) .app.escena[data-d="playa"] .cuadro > .placa::before { content: "PC tides"; }

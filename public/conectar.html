@@ -28,8 +28,10 @@
     <li>Para editar los atajos, mantén pulsado cualquiera de ellos.</li>
   </ol>
 </main>
+<script src="idioma.js"></script>
 <script src="qrcode.js"></script>
 <script>
+document.title = tr(document.title); traducirPagina();
 // Se abre desde el instalador con ?t=<código>. La dirección de la red de casa la da el servidor.
 const t = new URLSearchParams(location.search).get('t') || '';
 fetch('/api/conexion?t=' + encodeURIComponent(t)).then((r) => r.json()).then((c) => {
@@ -38,7 +40,7 @@ fetch('/api/conexion?t=' + encodeURIComponent(t)).then((r) => r.json()).then((c)
   document.getElementById('url').textContent = url;
   const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
   document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
-}).catch(() => { const u = document.getElementById('url'); u.className = 'error'; u.textContent = 'No se ha encontrado la red de este PC. Comprueba que está conectado a la wifi y vuelve a abrir esta página.'; });
+}).catch(() => { const u = document.getElementById('url'); u.className = 'error'; u.textContent = tr('No se ha encontrado la red de este PC. Comprueba que está conectado a la wifi y vuelve a abrir esta página.'); });
 </script>
 </body>
 </html>

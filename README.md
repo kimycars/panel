@@ -1,48 +1,50 @@
 # Panel
 
-Convierte un iPad, una tablet o un móvil viejo en un panel de mando para tu PC. Enseña las sesiones de tus agentes de IA (Claude Code, Codex u otro) y cuál te está esperando, lo que suena, el volumen, la CPU, la GPU, la RAM y el ping, una fila de atajos y una tarjeta grande que eliges tú: el tiempo que han trabajado tus agentes, una lista de tareas o un cronómetro. Trae doce diseños en tres estilos (Coches, Calma y Tech): eliges un estilo al empezar y pasas de un diseño a otro deslizando a los lados.
+English · [Español](README.es.md)
 
-Todo corre en tu ordenador: un servidor pequeño de Node, sin dependencias, sirve una página que la tablet abre por la wifi de casa. Tus datos no salen de casa: la página solo descarga de internet las letras y los iconos.
+Turn an iPad, a tablet or an old phone into a control panel for your PC. It shows your AI agents' sessions (Claude Code, Codex or another one) and which one is waiting for you, what is playing, the volume, CPU, GPU, RAM and ping, a row of shortcuts and a big card you choose: how long your agents have worked, a task list or a stopwatch. It comes with twelve designs in three styles (Cars, Calm and Tech): you pick a style when you start and swipe sideways to move between its designs.
 
-Está hecho para cambiarlo. Abre la carpeta con Claude Code (o cualquier agente) y pídele un diseño nuevo, un atajo o un dato más. `CLAUDE.md` le explica al agente cómo está hecho.
+Everything runs on your computer: a small Node server with no dependencies serves a page that the tablet opens over your home wifi. Your data stays at home: the page only downloads fonts and icons from the internet.
 
-## Qué necesitas
+It is made to be changed. Open the folder with Claude Code (or any agent) and ask it for a new design, a shortcut or another stat. `CLAUDE.md` explains to the agent how it is built.
 
-- Windows 10 u 11. Lo que toca el PC (música, volumen, teclas) usa PowerShell. Mac y Linux, más adelante.
-- Node.js 18 o más nuevo.
-- Una gráfica NVIDIA para el medidor de GPU (`nvidia-smi`). Sin ella, ese medidor sale sin datos.
-- La temperatura de la CPU necesita LibreHardwareMonitor como administrador (`lhm-arranque.ps1` lo deja listo). Es opcional.
+## What you need
 
-## Arrancar
+- Windows 10 or 11. The parts that control the PC (music, volume, keys) use PowerShell. Mac and Linux, later.
+- Node.js 18 or newer.
+- An NVIDIA graphics card for the GPU gauge (`nvidia-smi`). Without one, that gauge shows no data.
+- The CPU temperature needs LibreHardwareMonitor running as administrator (`lhm-arranque.ps1` sets it up). It is optional.
 
-1. Doble clic en `Instalar.cmd`. Lo copia a `%LOCALAPPDATA%\Panel`, descarga Node.js si no lo tienes, conecta Claude Code, lo deja arrancando con Windows y abre una página con un código QR. Para quitarlo, `Desinstalar.cmd` en esa carpeta. Sin instalar: `node server.js` escribe la dirección con el código de acceso.
-2. En la tablet, en la misma wifi, escanea el QR o abre la dirección completa en el navegador. En Safari: Compartir, Añadir a pantalla de inicio.
-3. La primera vez, Windows pregunta por el cortafuegos: permítelo en redes privadas.
+## Getting started
 
-El código vive en `token.txt`. No lo compartas: quien lo tenga puede pulsar tus atajos.
+1. Double-click `Instalar.cmd`. It copies the panel to `%LOCALAPPDATA%\Panel`, downloads Node.js if you don't have it, connects your agents, sets it to start with Windows and opens a page with a QR code. To remove it, run `Desinstalar.cmd` in that folder. Without installing: `node server.js` prints the address with the access code.
+2. On the tablet, on the same wifi, scan the QR code or open the full address in the browser. In Safari: Share, Add to Home Screen.
+3. The first time, Windows asks about the firewall: allow it on private networks.
 
-## Personalizar
+The access code lives in `token.txt`. Don't share it: anyone who has it can press your shortcuts.
 
-La primera vez que abres el panel te pregunta tres cosas: el estilo, qué va en la tarjeta grande y qué agentes usas. Para cambiarlo después, mantén pulsado cualquier atajo y toca Personalizar. Se guarda en el PC, así que todas tus pantallas se ven igual.
+## Customize
 
-## Agentes
+The first time you open the panel it asks for a style, what goes in the big card and which agents you use. Also the language: English, Spanish or automatic (each screen uses its browser's language). To change it later, press and hold any shortcut and tap Customize. It is saved on the PC, so all your screens look the same.
 
-El instalador conecta Claude Code y, si lo tienes instalado, Codex. Al desinstalar lo deshace. También se conectan o desconectan desde Personalizar.
+## Agents
 
-- **Claude Code**: hooks en `~/.claude/settings.json` que llaman a `hook.js` (`UserPromptSubmit` y `PostToolUse` con `working`, `Notification` con `waiting`, `Stop` con `done` y `SessionEnd` con `end`).
-- **Codex**: los mismos en `~/.codex/hooks.json`, con `PermissionRequest` como espera. Codex no ejecuta un hook nuevo hasta que lo apruebas: abre Codex y apruébalos en `/hooks`.
-- **Otro agente**: si tu agente puede lanzar un comando en cada evento, haz que llame a `node hook.js <working|waiting|done|end> <nombre>` y le pase por stdin un JSON con al menos `session_id` (y, si quieres, `cwd` y `prompt`). Con eso sale en el panel y cuenta en el tiempo.
+The installer connects Claude Code and, if you have it installed, Codex. Uninstalling undoes it. You can also connect or disconnect them from Customize.
 
-El tiempo suma lo que trabaja cada sesión, en la terminal o en la app de escritorio. Las sesiones en paralelo suman cada una el suyo.
+- **Claude Code**: hooks in `~/.claude/settings.json` that call `hook.js` (`UserPromptSubmit` and `PostToolUse` with `working`, `Notification` with `waiting`, `Stop` with `done` and `SessionEnd` with `end`).
+- **Codex**: the same in `~/.codex/hooks.json`, with `PermissionRequest` as waiting. Codex does not run a new hook until you approve it: open Codex and approve them in `/hooks`.
+- **Another agent**: if your agent can run a command on each event, make it call `node hook.js <working|waiting|done|end> <name>` and pass a JSON on stdin with at least `session_id` (and, if you want, `cwd` and `prompt`). That is enough to show it on the panel and count its time.
 
-## Atajos
+The time adds up what each session works, in the terminal or in the desktop app. Sessions running in parallel each add their own.
 
-Mantén pulsado cualquier atajo para editarlos: nombre, icono (cualquier nombre de phosphoricons.com), qué abre (una web, una carpeta o un programa) o qué teclas pulsa. Los comandos con argumentos solo se escriben a mano en `config.json`, para que nadie pueda añadirlos desde la tablet.
+## Shortcuts
 
-`config.json` es tuyo y git no lo sigue. Se crea a partir de `config.ejemplo.json` la primera vez.
+Press and hold any shortcut to edit them: name, icon (any name from phosphoricons.com), what it opens (a website, a folder or a program) or which keys it presses. Commands with arguments can only be written by hand in `config.json`, so nobody can add them from the tablet.
 
-## Créditos
+`config.json` is yours and git does not track it. It is created from `config.ejemplo.json` the first time.
 
-- Trazados de circuitos: [julesr0y/f1-circuits-svg](https://github.com/julesr0y/f1-circuits-svg), CC BY 4.0, © Jules Roy, datos de OpenStreetMap.
-- Iconos: [Phosphor Icons](https://phosphoricons.com), MIT.
-- Las imágenes de fondo y de los coches están generadas con Gemini.
+## Credits
+
+- Track outlines: [julesr0y/f1-circuits-svg](https://github.com/julesr0y/f1-circuits-svg), CC BY 4.0, © Jules Roy, OpenStreetMap data.
+- Icons: [Phosphor Icons](https://phosphoricons.com), MIT.
+- The background and car images were generated with Gemini.

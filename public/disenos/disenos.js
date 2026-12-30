@@ -12,13 +12,16 @@ const TEMAS = {
   calma: ['Calma', ['paisaje', 'habitacion', 'jardin', 'playa']],
   tech: ['Tech', ['terminal', 'nave', 'neon', 'plano']],
 };
+// Nombres en el idioma del panel (idioma.js).
+for (const d of DISENOS) d[1] = tr(d[1]);
+for (const k in TEMAS) TEMAS[k][0] = tr(TEMAS[k][0]);
 const TODOS = DISENOS.slice();
 // Lo elegido en Personalizar, guardado también en este aparato para montar el panel sin esperar al PC.
 // Si el PC dice otra cosa, index.html lo guarda y recarga (pintarAgentes).
 const PREF = (() => { try { return JSON.parse(localStorage.getItem('panelPref')) || {}; } catch (e) { return {}; } })();
 if (TEMAS[PREF.tema]) { const s = TEMAS[PREF.tema][1]; for (let i = DISENOS.length - 1; i >= 0; i--) if (!s.includes(DISENOS[i][0])) DISENOS.splice(i, 1); }
 // Rótulos que algunos fondos llevan dibujados: el nombre del agente y el de la tarjeta grande.
-const AGENTE = (() => { const a = PREF.agentes || ['claude']; return a.length > 1 ? 'agentes' : a[0] === 'codex' ? 'codex' : 'claude'; })();
+const AGENTE = (() => { const a = PREF.agentes || ['claude']; return a.length > 1 ? tr('agentes') : a[0] === 'codex' ? 'codex' : 'claude'; })();
 const AG = AGENTE.toUpperCase(), TARJ = ['tareas', 'crono'].includes(PREF.tarjeta) ? PREF.tarjeta : 'tiempo';
 const rotulo = (tiempo, tareas, crono) => ({ tiempo, tareas, crono })[TARJ];
 const ANCHO = 1180, ALTO = 820; // lienzo del iPad en horizontal; se escala a la pantalla
@@ -239,7 +242,7 @@ const MEDIDORES = {
   },
   // Nave: CPU, RAM y GPU son tres arcos alrededor de la hora; CPU y RAM llevan además su aguja en las escalas de los lados.
   nave(id, o) {
-    if (id === 'gNet') return ['0 0 220 26', texto(0, 18, 'ENLACE', 11, 'nom', 'style="text-anchor:start;letter-spacing:3px"') + texto(82, 19, '', 13, 'cifra', 'style="text-anchor:start"')];
+    if (id === 'gNet') return ['0 0 220 26', texto(0, 18, tr('ENLACE'), 11, 'nom', 'style="text-anchor:start;letter-spacing:3px"') + texto(82, 19, '', 13, 'cifra', 'style="text-anchor:start"')];
     const q = { gCpu: 156, gRam: 142, gGpu: 128 }[id];
     let s = arco(q, -135, 135, 'rgba(63,224,255,.12)', 5) + arco(q, -135, 135, '', 5, 'class="lleno" pathLength="100" stroke-linecap="round"');
     if (id === 'gGpu') s += texto(-6, 84, 'GPU', 13, 'nom', 'style="text-anchor:end;letter-spacing:2px"') + texto(2, 84, '', 13, 'cifra', 'style="text-anchor:start"') + texto(62, 84, '', 13, 'grados', 'style="text-anchor:start"');
@@ -255,7 +258,7 @@ const MEDIDORES = {
   // Plano: rótulo de la pieza y su medida, junto a su globo en el despiece.
   plano(id, o) {
     const [x, a] = { gCpu: [0, 'start'], gRam: [65, 'middle'], gGpu: [0, 'start'], gNet: [130, 'end'] }[id], st = 'style="text-anchor:' + a + '"';
-    return ['0 0 130 40', texto(x, 11, (o.nombre === 'PING' ? 'RED' : o.nombre) + (o.temp ? ' · <tspan class="grados"></tspan>' : ''), 11, 'nom', st) + texto(x, 35, '', 21, 'cifra', st)];
+    return ['0 0 130 40', texto(x, 11, (o.nombre === 'PING' ? tr('RED') : o.nombre) + (o.temp ? ' · <tspan class="grados"></tspan>' : ''), 11, 'nom', st) + texto(x, 35, '', 21, 'cifra', st)];
   },
 };
 const HUECO_PIE = '<div class="pie"></div>';
@@ -276,7 +279,7 @@ function pintarMedidor(el, o, v, n, temp, nTemp) {
   el.querySelectorAll('.tambor text').forEach((t, i) => { t.textContent = (hay ? cifras.padStart(3, ' ') : ' - ')[i].trim(); });
   if ((e = q('.cifra'))) e.innerHTML = hay ? cifras + '<tspan class="u"> ' + o.unidad + '</tspan>' : '-';
   if ((e = q('.grados'))) e.textContent = temp == null ? '' : Math.round(temp) + '°';
-  svg.setAttribute('aria-label', o.nombre + ' ' + (hay ? Math.round(v) + ' ' + o.unidad : 'sin datos') + (temp != null ? ', ' + Math.round(temp) + ' grados' : ''));
+  svg.setAttribute('aria-label', o.nombre + ' ' + (hay ? Math.round(v) + ' ' + o.unidad : tr('sin datos')) + (temp != null ? ', ' + Math.round(temp) + tr(' grados') : ''));
 }
 // Marcador del tiempo de Claude: un reloj de 12 horas, el mismo en todos los diseños. El arco es lo trabajado hoy.
 // Los colores salen de las variables --b-* y la caja de reloj solo es del salpicadero.
@@ -394,7 +397,7 @@ const FONDOS = {
     g += '</g><path fill="#070b11" fill-rule="evenodd" d="M-700-500H1880V466H-700ZM96 34L1084 34Q1150 38 1160 112L1124 452L56 452L20 112Q30 38 96 34Z"/><path d="M96 34L1084 34Q1150 38 1160 112L1124 452L56 452L20 112Q30 38 96 34Z" fill="none" stroke="#2a3a48" stroke-width="2"/>';
     for (let i = 0; i < 17; i++) g += '<circle cx="' + (130 + i * 58) + '" cy="18" r="3" fill="#1d2833" stroke="#33424f"/>';
     g += '<rect x="-700" y="466" width="2580" height="900" fill="url(#n-c)"/><path d="M-700 466H1880" stroke="#2f4252" stroke-width="2"/><path d="M-700 470H1880" stroke="#000" stroke-width="2"/><path d="M398 486V690M782 486V690" stroke="#000" stroke-width="2"/><path d="M400 486V690M784 486V690" stroke="#1c2935"/>';
-    [[36, 'TRIPULACIÓN · ' + AG], [420, 'COMMS'], [804, rotulo('HORAS DE VUELO', 'MISIONES', 'CRONÓMETRO')]].forEach(([x, t]) => {
+    [[36, tr('TRIPULACIÓN · {x}', { x: AG })], [420, 'COMMS'], [804, rotulo(tr('HORAS DE VUELO'), tr('MISIONES'), tr('CRONÓMETRO'))]].forEach(([x, t]) => {
       g += '<rect x="' + x + '" y="470" width="344" height="214" rx="14" fill="url(#n-m)" stroke="#34424f" stroke-opacity=".6"/>';
       for (let i = 0; i < 5; i++) { const bx = x + 40 + i * ((344 - 80 - 30) / 4); g += '<rect x="' + bx + '" y="476" width="30" height="9" rx="3" fill="#2a3440"/><rect x="' + bx + '" y="669" width="30" height="9" rx="3" fill="#2a3440"/>'; }
       g += '<rect x="' + (x + 18) + '" y="492" width="308" height="170" rx="6" fill="url(#n-s)"/><text x="' + (x + 32) + '" y="509" font-family="Orbitron, sans-serif" font-size="11" letter-spacing="3" fill="#3fe0ff">' + t + '</text><line x1="' + (x + 32) + '" y1="515" x2="' + (x + 312) + '" y2="515" stroke="#3fe0ff" stroke-opacity=".27"/>';
@@ -424,7 +427,7 @@ const FONDOS = {
       return '<polygon points="' + p + '" fill="url(#c-i)"/><polygon points="' + p + '" fill="none" stroke="' + k + '" stroke-width="1.5" filter="url(#c-g)"/><rect x="' + (x + 22) + '" y="' + (y + 14) + '" width="' + (tab.length * 9.6 + 20) + '" height="20" fill="' + k + '"/>' +
         '<text x="' + (x + 32) + '" y="' + (y + 29) + '" font-family="Share Tech Mono, monospace" font-size="13" letter-spacing="2" fill="#0b0014" font-weight="700">' + tab + '</text>' + (ser ? '<text x="' + (x + w - 18) + '" y="' + (y + 29) + '" text-anchor="end" font-family="Share Tech Mono, monospace" font-size="12" letter-spacing="2" fill="' + k + '" opacity=".8">' + ser + '</text>' : '');
     };
-    g += panel('#ff2a6d', 640, 28, 500, 204, 'SYS//DIAG', 'NX-0031') + panel('#05d9e8', 40, 256, 424, 196, 'NETRUNNERS//' + AG) + panel('#f9f002', 484, 256, 260, 196, rotulo('T.' + AG, 'TAREAS', 'CRONO'), rotulo('HOY', 'TODO', 'LIVE')) + panel('#ff2a6d', 764, 256, 376, 256, 'AUDIO//EN.CURSO', 'CH-02');
+    g += panel('#ff2a6d', 640, 28, 500, 204, 'SYS//DIAG', 'NX-0031') + panel('#05d9e8', 40, 256, 424, 196, 'NETRUNNERS//' + AG) + panel('#f9f002', 484, 256, 260, 196, rotulo('T.' + AG, tr('TAREAS'), tr('CRONO')), rotulo(tr('HOY'), tr('TODO'), 'LIVE')) + panel('#ff2a6d', 764, 256, 376, 256, tr('AUDIO//EN.CURSO'), 'CH-02');
     g += '<rect x="42" y="209" width="60" height="10" fill="url(#c-z)"/>';
     return '<svg viewBox="0 0 1180 820">' + g + '</svg>';
   },
@@ -443,7 +446,7 @@ const FONDOS = {
     g += '<g font-family="Space Mono, monospace" fill="' + L + '"><rect x="13" y="13" width="1154" height="794" fill="none" stroke="' + L + '" stroke-width="2"/><rect x="24" y="24" width="1132" height="772" fill="none" stroke="' + L + '"/>';
     for (let n = 1; n <= 6; n++) { const x = 12 + (n - .5) * 1156 / 6; g += '<text x="' + x + '" y="21" font-size="10" opacity=".7">' + n + '</text><text x="' + x + '" y="805" font-size="10" opacity=".7">' + n + '</text>'; }
     ['A', 'B', 'C', 'D'].forEach((l, i) => { const y = 16 + (i + .5) * 796 / 4; g += '<text x="15" y="' + y + '" font-size="10" opacity=".7">' + l + '</text><text x="1158" y="' + y + '" font-size="10" opacity=".7">' + l + '</text>'; });
-    g += k(46, 50, 'FIG. 1 · HORA LOCAL') + cota(48, 396, 66, 'HH : MM') + k(46, 270, 'TABLA 1 · SESIONES DE ' + AG) + '<text x="46" y="290" font-size="10" letter-spacing="2">EST.</text><text x="88" y="290" font-size="10" letter-spacing="2">PROYECTO</text><text x="396" y="290" text-anchor="end" font-size="10" letter-spacing="2">T.</text><line x1="46" y1="296" x2="396" y2="296" stroke="' + L + '" stroke-width="1.5"/>';
+    g += k(46, 50, tr('FIG. 1 · HORA LOCAL')) + cota(48, 396, 66, 'HH : MM') + k(46, 270, tr('TABLA 1 · SESIONES DE {x}', { x: AG })) + '<text x="46" y="290" font-size="10" letter-spacing="2">' + tr('EST.') + '</text><text x="88" y="290" font-size="10" letter-spacing="2">' + tr('PROYECTO') + '</text><text x="396" y="290" text-anchor="end" font-size="10" letter-spacing="2">T.</text><line x1="46" y1="296" x2="396" y2="296" stroke="' + L + '" stroke-width="1.5"/>';
     g += box(0, 0, 0, 8, 7, .25) + poly([[1.4, 1.4, .25], [3.6, 1.4, .25], [3.6, 3.6, .25], [1.4, 3.6, .25]], 'none', 'stroke-dasharray="3 3"');
     for (let i = 0; i < 4; i++) g += poly([[5.6 + i * .45, .8, .25], [5.78 + i * .45, .8, .25], [5.78 + i * .45, 4, .25], [5.6 + i * .45, 4, .25]], 'none');
     g += poly([[1, 5.05, .25], [6, 5.05, .25], [6, 5.2, .25], [1, 5.2, .25]], 'none');
@@ -451,13 +454,13 @@ const FONDOS = {
     g += box(7.3, 5.7, .25, .7, 1, .45) + drop(1.5, 1.5, 4.5, .25) + drop(3.5, 1.5, 4.5, .25) + drop(1.5, 3.5, 4.5, .25) + drop(3.5, 3.5, 4.5, .25) + box(1.5, 1.5, 4.5, 2, 2, .4) + poly([[1.9, 1.9, 4.9], [3.1, 1.9, 4.9], [3.1, 3.1, 4.9], [1.9, 3.1, 4.9]], 'none');
     g += drop(5.6, .8, 3.2, .25) + drop(7.13, 4, 3.2, .25); for (let i = 0; i < 4; i++) g += box(5.6 + i * .45, .8, 3.2, .18, 3.2, 1.1);
     g += drop(1, 5.9, 1.6, .25) + drop(6, 5.9, 1.6, .25) + box(1, 4.3, 1.6, 5, 1.6, .7); [0, 1].forEach((i) => { const [a, b] = P(2.2 + i * 2.4, 5.9, 1.95); g += '<ellipse cx="' + a.toFixed(1) + '" cy="' + b.toFixed(1) + '" rx="17" ry="10" fill="none" stroke="' + L + '"/>'; });
-    g += globo(1, 472, 90, [2.5, 2.5, 4.9]) + globo(2, 782, 152, [6.3, 2.4, 4.3]) + globo(3, 448, 430, [3.5, 5.9, 2]) + globo(4, 794, 430, [8, 6.2, .7]) + k(615, 472, 'VISTA ISOMÉTRICA EXPLOSIONADA · ESC. 1:1', 'middle');
+    g += globo(1, 472, 90, [2.5, 2.5, 4.9]) + globo(2, 782, 152, [6.3, 2.4, 4.3]) + globo(3, 448, 430, [3.5, 5.9, 2]) + globo(4, 794, 430, [8, 6.2, .7]) + k(615, 472, tr('VISTA ISOMÉTRICA EXPLOSIONADA · ESC. 1:1'), 'middle');
     g += '<rect x="840" y="40" width="300" height="178" fill="#0e3765" stroke="' + L + '" stroke-width="1.5"/><path d="M840 92H1140M840 134H1140M840 176H1140M990 92V176" stroke="' + L + '" stroke-opacity=".45"/>';
-    g += '<text x="848" y="56" font-size="10" letter-spacing="1">TÍTULO</text><text x="848" y="82" font-size="20" font-weight="700">PANEL DEL PC</text><text x="848" y="106" font-size="10" letter-spacing="1">DIBUJÓ</text><text x="848" y="126" font-size="14" font-weight="700">' + AG + '</text><text x="998" y="106" font-size="10" letter-spacing="1">REVISÓ</text><text x="998" y="126" font-size="14" font-weight="700">TÚ</text>';
-    g += '<text x="848" y="148" font-size="10" letter-spacing="1">ESCALA</text><text x="848" y="168" font-size="14" font-weight="700">1:1</text><text x="998" y="148" font-size="10" letter-spacing="1">REV.</text><text x="998" y="168" font-size="14" font-weight="700">A</text><text x="848" y="190" font-size="10" letter-spacing="1">FECHA</text>';
-    g += k(840, 252, 'DETALLE A · REPRODUCCIÓN') + '<circle cx="924" cy="364" r="76" fill="#0e3765" stroke="' + L + '" stroke-width="1.5" stroke-dasharray="16 4 2 4"/><circle cx="864" cy="294" r="13" fill="#0e3765" stroke="' + L + '" stroke-width="1.5"/><text x="864" y="299" text-anchor="middle" font-size="13" font-weight="700">A</text>';
-    g += k(46, 498, rotulo('ALZADO · TIEMPO CON ' + AG, 'ALZADO · TAREAS', 'ALZADO · CRONÓMETRO')) + '<line x1="104" y1="672" x2="806" y2="672" stroke="' + L + '" stroke-width="1.5"/>' + [1, 2, 3].map((i) => '<line x1="104" y1="' + (672 - i * 34) + '" x2="806" y2="' + (672 - i * 34) + '" stroke="' + L + '" stroke-opacity=".22" stroke-dasharray="2 5"/>').join('');
-    g += '<rect x="840" y="510" width="300" height="130" fill="#0e3765" stroke="' + L + '" stroke-width="1.5" stroke-dasharray="16 4 2 4"/>' + k(840, 498, 'DETALLE B · VOLUMEN') + '</g>';
+    g += '<text x="848" y="56" font-size="10" letter-spacing="1">' + tr('TÍTULO') + '</text><text x="848" y="82" font-size="20" font-weight="700">' + tr('PANEL DEL PC') + '</text><text x="848" y="106" font-size="10" letter-spacing="1">' + tr('DIBUJÓ') + '</text><text x="848" y="126" font-size="14" font-weight="700">' + AG + '</text><text x="998" y="106" font-size="10" letter-spacing="1">' + tr('REVISÓ') + '</text><text x="998" y="126" font-size="14" font-weight="700">' + tr('TÚ') + '</text>';
+    g += '<text x="848" y="148" font-size="10" letter-spacing="1">' + tr('ESCALA') + '</text><text x="848" y="168" font-size="14" font-weight="700">1:1</text><text x="998" y="148" font-size="10" letter-spacing="1">REV.</text><text x="998" y="168" font-size="14" font-weight="700">A</text><text x="848" y="190" font-size="10" letter-spacing="1">' + tr('FECHA') + '</text>';
+    g += k(840, 252, tr('DETALLE A · REPRODUCCIÓN')) + '<circle cx="924" cy="364" r="76" fill="#0e3765" stroke="' + L + '" stroke-width="1.5" stroke-dasharray="16 4 2 4"/><circle cx="864" cy="294" r="13" fill="#0e3765" stroke="' + L + '" stroke-width="1.5"/><text x="864" y="299" text-anchor="middle" font-size="13" font-weight="700">A</text>';
+    g += k(46, 498, rotulo(tr('ALZADO · TIEMPO CON {x}', { x: AG }), tr('ALZADO · TAREAS'), tr('ALZADO · CRONÓMETRO'))) + '<line x1="104" y1="672" x2="806" y2="672" stroke="' + L + '" stroke-width="1.5"/>' + [1, 2, 3].map((i) => '<line x1="104" y1="' + (672 - i * 34) + '" x2="806" y2="' + (672 - i * 34) + '" stroke="' + L + '" stroke-opacity=".22" stroke-dasharray="2 5"/>').join('');
+    g += '<rect x="840" y="510" width="300" height="130" fill="#0e3765" stroke="' + L + '" stroke-width="1.5" stroke-dasharray="16 4 2 4"/>' + k(840, 498, tr('DETALLE B · VOLUMEN')) + '</g>';
     return '<svg viewBox="0 0 1180 820">' + g + '</svg>';
   },
 };

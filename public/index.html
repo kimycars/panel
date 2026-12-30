@@ -393,6 +393,7 @@ body.off .offline { display: block; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 </style>
 <link rel="stylesheet" href="disenos/disenos.css">
+<script src="idioma.js"></script>
 <script src="disenos/circuitos.js"></script>
 <script src="disenos/disenos.js"></script>
 </head>
@@ -506,6 +507,7 @@ body.off .offline { display: block; }
     <section class="aj-grupo" aria-labelledby="ajT1"><h4 id="ajT1">Estilo</h4><div class="aj-ops tres" id="ajTema" role="radiogroup" aria-labelledby="ajT1"></div></section>
     <section class="aj-grupo" aria-labelledby="ajT2"><h4 id="ajT2">Tarjeta grande</h4><div class="aj-ops tres" id="ajTarjeta" role="radiogroup" aria-labelledby="ajT2"></div></section>
     <section class="aj-grupo" aria-labelledby="ajT3"><h4 id="ajT3">Agentes que usas</h4><div class="aj-ops dos" id="ajAgentes" role="group" aria-labelledby="ajT3"></div></section>
+    <section class="aj-grupo" aria-labelledby="ajT4"><h4 id="ajT4">Idioma</h4><div class="aj-ops tres" id="ajIdioma" role="radiogroup" aria-labelledby="ajT4"></div></section>
     <div class="ed-pie"><span class="nota" id="ajNota">Puedes cambiarlo cuando quieras: mantén pulsado un atajo y toca Personalizar.</span><button class="guardar" id="ajGuardar">Listo</button></div>
   </div>
 </div>
@@ -527,6 +529,7 @@ body.off .offline { display: block; }
   </div>
 </div>
 <script>
+traducirPagina();
 const q = new URLSearchParams(location.search);
 let token = q.get('t');
 try { if (token) localStorage.setItem('t', token); else token = localStorage.getItem('t'); } catch (e) {}
@@ -540,7 +543,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': 
 const movil = matchMedia('(max-width: 600px)'), calma = matchMedia('(prefers-reduced-motion: reduce)');
 const setText = (el, v) => { if (el.textContent !== v) el.textContent = v; };
 
-const dur = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)); if (m < 1) return 'ahora'; if (m < 60) return m + ' min'; return Math.floor(m / 60) + ' h ' + (m % 60 ? m % 60 : ''); };
+const dur = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)); if (m < 1) return tr('ahora'); if (m < 60) return m + ' min'; return Math.floor(m / 60) + ' h ' + (m % 60 ? m % 60 : ''); };
 const mmss = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + x : m + ':' + x; };
 
 function girar(rodillo, x) {
@@ -553,12 +556,12 @@ function girar(rodillo, x) {
 }
 function tick() {
   const d = new Date();
-  const h = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }), c = $('clock');
+  const h = d.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }), c = $('clock');
   // Rodillos de cuentakilómetros (salpicadero): en reposo cada uno lleva solo su cifra; al cambiar, la nueva entra por abajo. Los demás diseños usan la hora escrita.
   const [rod, plana] = c.children;
   if (!rod.firstChild) rod.innerHTML = [...h].map((x) => (x === ':' ? '<em>:</em>' : '<span class="dr"><b>' + x + '</b></span>')).join('');
   if (c.dataset.h !== h) { c.dataset.h = h; c.setAttribute('aria-label', h); plana.textContent = h; const t = rod.querySelectorAll('.dr'); [...h.replace(':', '')].forEach((x, i) => girar(t[i], x)); }
-  setText($('date'), d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }));
+  setText($('date'), d.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }));
 }
 setInterval(tick, 1000); tick();
 
@@ -608,12 +611,12 @@ function renderSesiones(list, now) {
     const cls = 's ' + x.estado + (el.classList.contains('new') ? ' new' : '');
     if (el.className !== cls) el.className = cls;
     setText(el.querySelector('.name'), x.carpeta);
-    setText(el.querySelector('.when'), x.estado === 'idle' ? '' : (x.estado === 'waiting' ? 'espera ' : '') + dur(now - x.desde));
+    setText(el.querySelector('.when'), x.estado === 'idle' ? '' : (x.estado === 'waiting' ? tr('espera ') : '') + dur(now - x.desde));
     if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
   });
   rows.forEach((el, id) => { if (!seen.has(id)) { el.remove(); rows.delete(id); } });
   const none = box.querySelector('.nothing');
-  if (!list.length && !none) box.insertAdjacentHTML('beforeend', '<div class="nothing">Ninguna sesión abierta</div>');
+  if (!list.length && !none) box.insertAdjacentHTML('beforeend', '<div class="nothing">' + tr('Ninguna sesión abierta') + '</div>');
   if (list.length && none) none.remove();
   $('hint').hidden = !list.some((x) => x.estado !== 'working');
 }
@@ -654,11 +657,11 @@ function renderMedia(m) {
   $('np').classList.toggle('empty', !m.hay);
   pintarPlay(m.hay && m.sonando);
   if (!m.hay) {
-    setText($('npTitle'), 'Nada sonando'); setText($('npArtist'), 'Pon música en el PC');
+    setText($('npTitle'), tr('Nada sonando')); setText($('npArtist'), tr('Pon música en el PC'));
     if (mediaKey) { $('cover').style.backgroundImage = ''; $('cover').innerHTML = '<i class="ph-fill ph-music-notes"></i>'; setTint(40, 70, 90); }
     mediaKey = ''; return;
   }
-  setText($('npTitle'), m.titulo || 'Sin título');
+  setText($('npTitle'), m.titulo || tr('Sin título'));
   setText($('npArtist'), [m.artista, m.album].filter(Boolean).join(', '));
   if (m.clave !== mediaKey) {
     mediaKey = m.clave;
@@ -682,16 +685,16 @@ function pintarVuelta(p) {
   }
   const v = c.querySelector('.vuelta'), q = v.getPointAtLength(v.getTotalLength() * p), o = c.querySelector('circle');
   v.style.strokeDasharray = p * 100 + ' 200'; o.setAttribute('cx', q.x); o.setAttribute('cy', q.y);
-  setText($('pistaTxt'), CIRCUITOS[GARAJE.circuito][0]); setText($('equipoTxt'), EQUIPOS[GARAJE.equipo][0]);
+  setText($('pistaTxt'), tr(CIRCUITOS[GARAJE.circuito][0])); setText($('equipoTxt'), tr(EQUIPOS[GARAJE.equipo][0]));
 }
 pintarVuelta(0);
 // Metal del salpicadero: el botón lo cambia entre dorado y plateado y se guarda en el iPad.
-function ponerMetal(m) { document.documentElement.dataset.metal = m; $('metal').setAttribute('aria-label', m === 'plata' ? 'Metal plateado. Cambiar a dorado' : 'Metal dorado. Cambiar a plateado'); }
+function ponerMetal(m) { document.documentElement.dataset.metal = m; $('metal').setAttribute('aria-label', m === 'plata' ? tr('Metal plateado. Cambiar a dorado') : tr('Metal dorado. Cambiar a plateado')); }
 { let m = 'oro'; try { if (localStorage.getItem('metal') === 'plata') m = 'plata'; } catch (e) {} ponerMetal(m); }
 $('metal').addEventListener('click', () => { const m = document.documentElement.dataset.metal === 'plata' ? 'oro' : 'plata'; ponerMetal(m); try { localStorage.setItem('metal', m); } catch (e) {} });
 // Garaje: los once coches y los 25 circuitos. La elección se guarda en el iPad.
-$('equipos').innerHTML = Object.entries(EQUIPOS).map(([id, [nombre]]) => '<button data-equipo="' + id + '"><img src="' + fotoCoche(id) + '" alt="" loading="lazy"><span>' + nombre + '</span></button>').join('');
-$('circuitos').innerHTML = Object.entries(CIRCUITOS).sort((a, b) => a[1][0].localeCompare(b[1][0], 'es')).map(([id, [nombre]]) => '<button data-circuito="' + id + '"><svg viewBox="-4 -4 312 198" aria-hidden="true"><path d="' + trazado(id) + '"/></svg><span>' + nombre + '</span></button>').join('');
+$('equipos').innerHTML = Object.entries(EQUIPOS).map(([id, [nombre]]) => '<button data-equipo="' + id + '"><img src="' + fotoCoche(id) + '" alt="" loading="lazy"><span>' + tr(nombre) + '</span></button>').join('');
+$('circuitos').innerHTML = Object.entries(CIRCUITOS).sort((a, b) => tr(a[1][0]).localeCompare(tr(b[1][0]), IDIOMA)).map(([id, [nombre]]) => '<button data-circuito="' + id + '"><svg viewBox="-4 -4 312 198" aria-hidden="true"><path d="' + trazado(id) + '"/></svg><span>' + tr(nombre) + '</span></button>').join('');
 function marcarGaraje() { for (const k of ['equipo', 'circuito']) document.querySelectorAll('[data-' + k + ']').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[k] === GARAJE[k]))); }
 marcarGaraje();
 $('garaje').addEventListener('click', (e) => {
@@ -765,7 +768,7 @@ const ocupado = (el) => el.dataset.drag === '1' || Date.now() - Number(el.datase
 let dragging = false, sendT = 0, sendTimer, volLocal = 0;
 function paintVol(v, mute) {
   $('mando').style.setProperty('--v', v); $('mando').style.setProperty('--n', Math.round(v / 100 * 18)); // --n: segmentos encendidos de la barra del Superdeportivo
-  setText($('volNum'), mute ? 'Silencio' : String(v));
+  setText($('volNum'), mute ? tr('Silencio') : String(v));
   $('mando').setAttribute('aria-valuenow', v);
   $('vol').classList.toggle('muted', !!mute); $('muteBtn').classList.toggle('off', !!mute);
   $('volIcon').className = 'ph-fill ' + (mute || v === 0 ? 'ph-speaker-slash' : v < 40 ? 'ph-speaker-low' : 'ph-speaker-high');
@@ -794,23 +797,23 @@ function renderAudio(a) {
   mb.hidden = !a.mic;
   mb.classList.toggle('off', !!a.micMute);
   mb.firstElementChild.className = 'ph-fill ' + (a.micMute ? 'ph-microphone-slash' : 'ph-microphone');
-  mb.setAttribute('aria-label', a.micMute ? 'Activar micrófono' : 'Silenciar micrófono');
+  mb.setAttribute('aria-label', a.micMute ? tr('Activar micrófono') : tr('Silenciar micrófono'));
   if (!$('sheet').classList.contains('on')) return;
   const ok = JSON.stringify([a.salidas, a.entradas]);
   if (ok !== outsKey) {
     outsKey = ok;
     const boton = (o, icono) => '<button class="out tecla' + (o.actual ? ' clara hundida' : '') + '" aria-pressed="' + !!o.actual + '" data-au="salida" data-id="' + esc(o.id) + '"><i class="ph-fill ' + icono + '"></i><span>' + esc(corto(o.nombre)) + '</span></button>';
     $('outs').innerHTML = a.salidas.map((o) => boton(o, iconoSalida(o.nombre))).join('');
-    $('ins').innerHTML = (a.entradas || []).map((o) => boton(o, /auricular|headset|cascos|airpods|buds/i.test(o.nombre) ? 'ph-headset' : 'ph-microphone')).join('') || '<div class="empty">No hay micrófonos conectados.</div>';
+    $('ins').innerHTML = (a.entradas || []).map((o) => boton(o, /auricular|headset|cascos|airpods|buds/i.test(o.nombre) ? 'ph-headset' : 'ph-microphone')).join('') || '<div class="empty">' + tr('No hay micrófonos conectados.') + '</div>';
   }
   const ak = a.apps.map((x) => x.id).join('|');
   if (ak !== appsKey) {
     appsKey = ak;
     $('apps').innerHTML = a.apps.length ? a.apps.map((x) => '<div class="ap" data-id="' + esc(x.id) + '"><span class="ic">' +
       (x.icono ? '<img src="/api/appicon?id=' + encodeURIComponent(x.id) + '&' + tq() + '" alt="">' : '<i class="ph-fill ' + (x.id === 'sistema' ? 'ph-bell' : 'ph-app-window') + '"></i>') +
-      '</span><span class="nm">' + esc(x.nombre) + '</span><div class="slider" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-label="Volumen de ' + esc(x.nombre) + '"><div class="fill"></div><span class="num"></span></div>' +
-      '<button class="mu press" data-au="appmute" aria-label="Silenciar ' + esc(x.nombre) + '"><i class="ph-fill"></i></button></div>').join('')
-      : '<div class="empty">Ninguna app está sonando ahora.</div>';
+      '</span><span class="nm">' + esc(x.nombre) + '</span><div class="slider" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-label="' + tr('Volumen de {x}', { x: esc(x.nombre) }) + '"><div class="fill"></div><span class="num"></span></div>' +
+      '<button class="mu press" data-au="appmute" aria-label="' + tr('Silenciar {x}', { x: esc(x.nombre) }) + '"><i class="ph-fill"></i></button></div>').join('')
+      : '<div class="empty">' + tr('Ninguna app está sonando ahora.') + '</div>';
     document.querySelectorAll('#apps .ap').forEach((row) => {
       hacerSlider(row.querySelector('.slider'), (v, enviar) => {
         const x = audioNow.apps.find((y) => y.id === row.dataset.id); if (!x) return;
@@ -827,7 +830,7 @@ function renderAudio(a) {
 function pintarApp(row, x) {
   row.classList.toggle('muted', !!x.mute);
   row.querySelector('.fill').style.width = x.vol + '%'; row.querySelector('.slider').setAttribute('aria-valuenow', x.vol);
-  setText(row.querySelector('.num'), x.mute ? 'Silencio' : String(x.vol));
+  setText(row.querySelector('.num'), x.mute ? tr('Silencio') : String(x.vol));
   row.querySelector('.mu i').className = 'ph-fill ' + (x.mute || x.vol === 0 ? 'ph-speaker-slash' : 'ph-speaker-high');
 }
 // Hojas (audio y garaje): abrir, cerrar tocando fuera o con Escape, y devolver el foco a donde estaba.
@@ -906,14 +909,14 @@ const lvl = (v, a, b) => (v == null ? 0 : v >= b ? 2 : v >= a ? 1 : 0);
 const rate = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB/s' : Math.round(b / 1024) + ' KB/s');
 function renderPC(pc) {
   const g = pc.gpu, ct = pc.cpuTemp, ping = pc.ping;
-  gauge('gCpu', pc.cpu, ct ? (ct.max != null ? 'Núcleo más caliente ' + Math.round(ct.max) + '\u00a0°C' : '') : 'Abre LibreHardwareMonitor', lvl(pc.cpu, 75, 92), ct ? ct.temp : null, ct ? lvl(ct.temp, 75, 88) : 0);
-  if (g) gauge('gGpu', g.uso, [g.mhz ? g.mhz + ' MHz' : '', g.w != null ? Math.round(g.w) + ' W' : '', g.fan != null ? 'ventilador ' + g.fan + ' %' : ''].filter(Boolean).join(', '), lvl(g.uso, 80, 97), g.temp, lvl(g.temp, 72, 83));
-  else gauge('gGpu', null, 'Sin datos de la GPU', 0, null, 0);
+  gauge('gCpu', pc.cpu, ct ? (ct.max != null ? tr('Núcleo más caliente {x}', { x: Math.round(ct.max) + '\u00a0°C' }) : '') : tr('Abre LibreHardwareMonitor'), lvl(pc.cpu, 75, 92), ct ? ct.temp : null, ct ? lvl(ct.temp, 75, 88) : 0);
+  if (g) gauge('gGpu', g.uso, [g.mhz ? g.mhz + ' MHz' : '', g.w != null ? Math.round(g.w) + ' W' : '', g.fan != null ? tr('ventilador {x} %', { x: g.fan }) : ''].filter(Boolean).join(', '), lvl(g.uso, 80, 97), g.temp, lvl(g.temp, 72, 83));
+  else gauge('gGpu', null, tr('Sin datos de la GPU'), 0, null, 0);
   gauge('gRam', pc.ram, 'de ' + pc.ramTotal + ' GB', lvl(pc.ram, 80, 92));
   gauge('gNet', ping, '↓ ' + rate(pc.net ? pc.net.down : 0) + '  ↑ ' + rate(pc.net ? pc.net.up : 0), ping == null ? 2 : lvl(ping, 60, 120));
   $('luces').querySelectorAll('i').forEach((x, i) => x.classList.toggle('on', i < Math.round(pc.cpu / 100 * 12)));
   const hh = Math.floor(pc.uptime / 3600);
-  setText($('up'), 'Encendido ' + (hh >= 24 ? Math.floor(hh / 24) + ' d ' + (hh % 24) + ' h' : hh + ' h ' + Math.floor(pc.uptime % 3600 / 60) + ' min'));
+  setText($('up'), tr('Encendido {x}', { x: hh >= 24 ? Math.floor(hh / 24) + ' d ' + (hh % 24) + ' h' : hh + ' h ' + Math.floor(pc.uptime % 3600 / 60) + ' min' }));
 }
 
 // Tocar un medidor o un proyecto enseña lo que en ese diseño no cabe: vatios, ventilador, subida y bajada, cifras completas.
@@ -931,7 +934,7 @@ document.addEventListener('click', (e) => {
 let planKey = '', needleAngle = 0;
 // Duración en palabras: "3 h 20 min", "45 min".
 function horas(ms) { const m = Math.round(ms / 60000), h = Math.floor(m / 60); return h ? h + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '') : m + ' min'; }
-const sesiones = (n) => n + (n === 1 ? ' sesión' : ' sesiones');
+const sesiones = (n) => tr(n === 1 ? '{n} sesión' : '{n} sesiones', { n });
 function renderPlan(t, d = app0.dataset.d) {
   const key = JSON.stringify([d, t]);
   if (key === planKey) return;
@@ -947,9 +950,9 @@ function renderPlan(t, d = app0.dataset.d) {
   const nd = $('needle');
   nd.style.transition = 'none'; nd.style.transform = 'rotate(' + from + 'deg)';
   requestAnimationFrame(() => requestAnimationFrame(() => { nd.style.transition = ''; nd.style.transform = 'rotate(' + needleAngle + 'deg)'; }));
-  $('reinicio').innerHTML = t.hoy ? '<b>' + horas(t.hoy) + '</b> hoy' : 'Aún nada hoy';
+  $('reinicio').innerHTML = t.hoy ? tr('{h} hoy', { h: '<b>' + horas(t.hoy) + '</b>' }) : tr('Aún nada hoy');
   const fila = (nombre, ms, n) => '<div class="limite"><span class="pn">' + nombre + '</span><span class="h">' + horas(ms) + '</span><span class="kpi">' + sesiones(n) + '</span></div>';
-  const filas = fila('Hoy', t.hoy, t.sesionesHoy) + fila('Semana', t.semana, t.sesionesSemana);
+  const filas = fila(tr('Hoy'), t.hoy, t.sesionesHoy) + fila(tr('Semana'), t.semana, t.sesionesSemana);
   if ($('limites').dataset.h !== filas) { $('limites').innerHTML = filas; $('limites').dataset.h = filas; } // sin rehacer lo que no cambia
   // Barras de la semana, de lunes a domingo: cada una mide lo trabajado ese día; la escala llega al menos a 4 horas.
   const dias = t.dias || [0, 0, 0, 0, 0, 0, 0], hoyN = (new Date().getDay() + 6) % 7, tope = Math.max(4 * 3600e3, ...dias);
@@ -960,7 +963,7 @@ function renderPlan(t, d = app0.dataset.d) {
 
 // ---------- Tarjeta grande: tiempo de los agentes, lista de tareas o cronómetro (se elige en Personalizar) ----------
 const MODOS = {
-  tiempo: ['ph-timer', 'Tiempo'], tareas: ['ph-check-square', 'Tareas'], crono: ['ph-hourglass-medium', 'Cronómetro'],
+  tiempo: ['ph-timer', tr('Tiempo')], tareas: ['ph-check-square', tr('Tareas')], crono: ['ph-hourglass-medium', tr('Cronómetro')],
 };
 let modoPlan = 'tiempo';
 function renderTarjeta(s, d = app0.dataset.d) {
@@ -970,7 +973,7 @@ function renderTarjeta(s, d = app0.dataset.d) {
   $('plan').dataset.modo = modo;
   $('pIcono').className = 'ph-fill ' + MODOS[modo][0]; setText($('pNombre'), MODOS[modo][1]);
   if (modo === 'tiempo') {
-    if ($('pEm').dataset.m !== 'tiempo') { $('pEm').innerHTML = 'Ahora <b id="pCuenta">-</b>'; $('pEm').dataset.m = 'tiempo'; $('pEm').title = 'Sesiones trabajando ahora'; $('pEm').removeAttribute('role'); $('pEm').removeAttribute('tabindex'); }
+    if ($('pEm').dataset.m !== 'tiempo') { $('pEm').innerHTML = tr('Ahora') + ' <b id="pCuenta">-</b>'; $('pEm').dataset.m = 'tiempo'; $('pEm').title = tr('Sesiones trabajando ahora'); $('pEm').removeAttribute('role'); $('pEm').removeAttribute('tabindex'); }
     return renderPlan(s.tiempo, d);
   }
   if (modo === 'tareas') return renderTareas(p.tareas || [], d);
@@ -992,19 +995,19 @@ function renderTareas(lista, d) {
   tareasYa = lista;
   const hechas = lista.filter((t) => t.hecha).length, total = lista.length;
   const key = JSON.stringify(['tareas', d, lista]);
-  botonEm('tareas', '<i class="ph ph-plus"></i> Añadir', 'Añadir o editar tareas');
+  botonEm('tareas', '<i class="ph ph-plus"></i> ' + tr('Añadir'), tr('Añadir o editar tareas'));
   if (key === planKey) return;
   planKey = key;
   const svg = $('marcador'), frac = total ? hechas / total : 0;
   svg.innerHTML = dibujarMarcador(d, frac * 12, total ? hechas + '/' + total : '0');
-  svg.classList.toggle('off', !total); svg.setAttribute('aria-label', total ? hechas + ' de ' + total + ' tareas hechas' : 'Sin tareas');
+  svg.classList.toggle('off', !total); svg.setAttribute('aria-label', total ? tr('{a} de {b} tareas hechas', { a: hechas, b: total }) : tr('Sin tareas'));
   needleAngle = frac * 360; $('needle').style.transform = 'rotate(' + needleAngle + 'deg)';
   const pend = total - hechas;
-  $('reinicio').innerHTML = !total ? 'Sin tareas' : pend ? '<b>' + pend + '</b> por hacer' : '<b>Todo</b> hecho';
-  pintarGrande(total ? hechas + '/' + total : '0', total ? (pend ? 'hechas' : 'todo hecho') : 'sin tareas');
+  $('reinicio').innerHTML = !total ? tr('Sin tareas') : pend ? tr('{n} por hacer', { n: '<b>' + pend + '</b>' }) : tr('{x} hecho', { x: '<b>' + tr('Todo') + '</b>' });
+  pintarGrande(total ? hechas + '/' + total : '0', total ? (pend ? tr('hechas') : tr('todo hecho')) : tr('sin tareas'));
   const orden = lista.filter((t) => !t.hecha).concat(lista.filter((t) => t.hecha)).slice(0, 4);
   pintarFilas(orden.length ? orden.map((t) => '<div class="limite tarea' + (t.hecha ? ' hecha' : '') + '" data-tarea="' + esc(t.id) + '" role="checkbox" aria-checked="' + t.hecha + '" tabindex="0"><span class="pn">' + esc(t.texto) + '</span><span class="h"><i class="ph' + (t.hecha ? '-fill ph-check-square' : ' ph-square') + '"></i></span></div>').join('')
-    : '<div class="limite vacia" data-tarea="nueva" role="button" tabindex="0"><span class="pn">Añade tu primera tarea</span><span class="h"><i class="ph ph-plus"></i></span></div>');
+    : '<div class="limite vacia" data-tarea="nueva" role="button" tabindex="0"><span class="pn">' + tr('Añade tu primera tarea') + '</span><span class="h"><i class="ph ph-plus"></i></span></div>');
 }
 
 // Cronómetro: la aguja es el segundero y el arco llena la hora. Se guarda en el PC, así que sigue contando con la pantalla apagada.
@@ -1014,15 +1017,15 @@ function reloj3(ms) { const t = Math.floor(ms / 1000), h = Math.floor(t / 3600),
 function renderCrono(k, d) {
   cronoYa = k;
   const va = !!k.inicio, ms = cronoMs(k);
-  botonEm('crono', va ? '<i class="ph-fill ph-pause"></i> Pausar' : '<i class="ph-fill ph-play"></i> ' + (ms ? 'Seguir' : 'Empezar'), va ? 'Pausar el cronómetro' : 'Poner en marcha el cronómetro');
+  botonEm('crono', va ? '<i class="ph-fill ph-pause"></i> ' + tr('Pausar') : '<i class="ph-fill ph-play"></i> ' + (ms ? tr('Seguir') : tr('Empezar')), va ? tr('Pausar el cronómetro') : tr('Poner en marcha el cronómetro'));
   const min = Math.floor(ms / 60000), key = JSON.stringify(['crono', d, va, min]);
   if (key !== planKey) {
     planKey = key;
     $('marcador').innerHTML = dibujarMarcador(d, Math.min(12, (min % 60) / 5 || (min ? 12 : 0)), min >= 60 ? Math.floor(min / 60) + ' h' : min + ' min');
-    $('marcador').classList.toggle('off', !ms); $('marcador').setAttribute('aria-label', 'Cronómetro');
-    pintarFilas('<div class="limite reloj" data-crono="t"><span class="pn">' + (va ? 'En marcha' : ms ? 'En pausa' : 'Listo') + '</span><span class="h">' + reloj3(ms) + '</span></div>' +
-      '<div class="limite" data-crono="marcha" role="button" tabindex="0"><span class="pn">' + (va ? 'Pausar' : ms ? 'Seguir' : 'Empezar') + '</span><span class="h"><i class="ph-fill ph-' + (va ? 'pause' : 'play') + '"></i></span></div>' +
-      '<div class="limite" data-crono="cero" role="button" tabindex="0"' + (ms ? '' : ' aria-disabled="true"') + '><span class="pn">Poner a cero</span><span class="h"><i class="ph ph-arrow-counter-clockwise"></i></span></div>');
+    $('marcador').classList.toggle('off', !ms); $('marcador').setAttribute('aria-label', tr('Cronómetro'));
+    pintarFilas('<div class="limite reloj" data-crono="t"><span class="pn">' + (va ? tr('En marcha') : ms ? tr('En pausa') : tr('Listo')) + '</span><span class="h">' + reloj3(ms) + '</span></div>' +
+      '<div class="limite" data-crono="marcha" role="button" tabindex="0"><span class="pn">' + (va ? tr('Pausar') : ms ? tr('Seguir') : tr('Empezar')) + '</span><span class="h"><i class="ph-fill ph-' + (va ? 'pause' : 'play') + '"></i></span></div>' +
+      '<div class="limite" data-crono="cero" role="button" tabindex="0"' + (ms ? '' : ' aria-disabled="true"') + '><span class="pn">' + tr('Poner a cero') + '</span><span class="h"><i class="ph ph-arrow-counter-clockwise"></i></span></div>');
   }
   ticCrono();
   clearInterval(cronoTic); cronoTic = va ? setInterval(ticCrono, 250) : null;
@@ -1031,19 +1034,19 @@ function ticCrono() {
   if (modoPlan !== 'crono') { clearInterval(cronoTic); cronoTic = null; return; }
   const ms = cronoMs();
   needleAngle = (ms / 1000 % 60) * 6; const nd = app0.querySelector('#needle'); if (nd) { nd.style.transition = 'none'; nd.style.transform = 'rotate(' + needleAngle + 'deg)'; }
-  const h = '<b>' + reloj3(ms) + '</b> ' + (cronoYa.inicio ? 'en marcha' : ms ? 'en pausa' : 'listo');
+  const h = '<b>' + reloj3(ms) + '</b> ' + (cronoYa.inicio ? tr('en marcha') : ms ? tr('en pausa') : tr('listo'));
   const r = app0.querySelector('#reinicio'); if (r && r.innerHTML !== h) r.innerHTML = h;
   const f = app0.querySelector('#limites [data-crono=t] .h'); if (f) setText(f, reloj3(ms));
-  pintarGrande(reloj3(ms), cronoYa.inicio ? 'en marcha' : ms ? 'en pausa' : 'listo');
+  pintarGrande(reloj3(ms), cronoYa.inicio ? tr('en marcha') : ms ? tr('en pausa') : tr('listo'));
   if (cronoYa.inicio && Math.floor(ms / 60000) !== JSON.parse(planKey || '[0,0,0,-1]')[3]) renderCrono(cronoYa, app0.dataset.d);
 }
 async function guardarPanel(x) {
   try {
     const r = await api('/api/panel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(x) });
-    const j = await r.json(); if (!r.ok) { avisar(j.error || 'No se ha podido guardar'); return null; }
+    const j = await r.json(); if (!r.ok) { avisar(tr(j.error || 'No se ha podido guardar')); return null; }
     if (ultimo) { ultimo.panel = j; renderTarjeta(ultimo); }
     return j;
-  } catch (e) { avisar('El PC no responde'); return null; }
+  } catch (e) { avisar(tr('El PC no responde')); return null; }
 }
 function cronoAccion(acc) {
   const ahora = Date.now() + clockOffset, k = cronoYa;
@@ -1067,8 +1070,8 @@ document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key ==
 // Hoja de tareas: añadir, marcar, cambiar el texto y quitar. Cada cambio se guarda en el PC al momento.
 function abrirTareas() { pintarHojaTareas(); hoja('tareas', true); setTimeout(() => $('taTexto').focus(), 60); }
 function pintarHojaTareas() {
-  $('taLista').innerHTML = tareasYa.length ? tareasYa.map((t, i) => '<div class="ta-fila' + (t.hecha ? ' hecha' : '') + '"><button class="ta-check" data-ta="check" data-i="' + i + '" role="checkbox" aria-checked="' + t.hecha + '" aria-label="Hecha: ' + esc(t.texto) + '"><i class="ph' + (t.hecha ? '-fill ph-check-square' : ' ph-square') + '"></i></button><input value="' + esc(t.texto) + '" data-ta="texto" data-i="' + i + '" maxlength="120" aria-label="Texto de la tarea"><button data-ta="quita" data-i="' + i + '" aria-label="Quitar ' + esc(t.texto) + '"><i class="ph ph-trash"></i></button></div>').join('')
-    : '<p class="ta-vacia">Aún no hay tareas. Escribe la primera arriba.</p>';
+  $('taLista').innerHTML = tareasYa.length ? tareasYa.map((t, i) => '<div class="ta-fila' + (t.hecha ? ' hecha' : '') + '"><button class="ta-check" data-ta="check" data-i="' + i + '" role="checkbox" aria-checked="' + t.hecha + '" aria-label="' + tr('Hecha: {x}', { x: esc(t.texto) }) + '"><i class="ph' + (t.hecha ? '-fill ph-check-square' : ' ph-square') + '"></i></button><input value="' + esc(t.texto) + '" data-ta="texto" data-i="' + i + '" maxlength="120" aria-label="' + tr('Texto de la tarea') + '"><button data-ta="quita" data-i="' + i + '" aria-label="' + tr('Quitar {x}', { x: esc(t.texto) }) + '"><i class="ph ph-trash"></i></button></div>').join('')
+    : '<p class="ta-vacia">' + tr('Aún no hay tareas. Escribe la primera arriba.') + '</p>';
 }
 async function cambiarTareas(lista) { const j = await guardarPanel({ tareas: lista }); if (j) { tareasYa = j.tareas; pintarHojaTareas(); } }
 $('taForm').addEventListener('submit', (e) => {
@@ -1085,11 +1088,13 @@ $('taLimpiar').addEventListener('click', () => cambiarTareas(tareasYa.filter((t)
 
 // ---------- Personalizar: estilo, tarjeta grande y agentes ----------
 const AGENTES = { claude: ['Claude Code', 'ph-terminal-window'], codex: ['Codex', 'ph-code'] };
-const TARJETAS = { tiempo: ['Tiempo de tus agentes', 'Horas trabajando, hoy y en la semana'], tareas: ['Lista de tareas', 'Lo que tienes pendiente, a mano'], crono: ['Cronómetro', 'Para medir lo que estás haciendo'] };
+const TARJETAS = { tiempo: [tr('Tiempo de tus agentes'), tr('Horas trabajando, hoy y en la semana')], tareas: [tr('Lista de tareas'), tr('Lo que tienes pendiente, a mano')], crono: [tr('Cronómetro'), tr('Para medir lo que estás haciendo')] };
+// Cada idioma se nombra en su propia lengua; Automático usa el idioma del navegador de cada pantalla.
+const IDIOMAS = { auto: [tr('Automático'), 'El de cada pantalla'], es: ['Español', ''], en: ['English', ''] };
 let ajustes = null;
 function pintarAgentes(p) {
   if (!p) return;
-  const nombre = p.agentes.length > 1 ? 'Agentes' : AGENTES[p.agentes[0]] ? AGENTES[p.agentes[0]][0] : 'Claude Code';
+  const nombre = p.agentes.length > 1 ? tr('Agentes') : AGENTES[p.agentes[0]] ? AGENTES[p.agentes[0]][0] : 'Claude Code';
   const h2 = app0.querySelector('.cl-top'), t = h2 && [...h2.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
   if (t && t.textContent !== nombre) t.textContent = nombre;
   // Primera vez: se pide elegir antes de nada.
@@ -1099,13 +1104,13 @@ function pintarAgentes(p) {
   if (p.tema) guardarPref(p);
 }
 function guardarPref(p) {
-  const nueva = JSON.stringify({ tema: p.tema, tarjeta: p.tarjeta, agentes: p.agentes });
+  const nueva = JSON.stringify({ tema: p.tema, tarjeta: p.tarjeta, agentes: p.agentes, idioma: p.idioma });
   let vieja; try { vieja = localStorage.getItem('panelPref'); localStorage.setItem('panelPref', nueva); } catch (e) { return; }
   if (vieja !== nueva) location.reload();
 }
 function abrirAjustes(p = ultimo && ultimo.panel) {
   if (!p) return;
-  ajustes = { tema: p.tema, tarjeta: p.tarjeta, agentes: p.agentes.slice() };
+  ajustes = { tema: p.tema, tarjeta: p.tarjeta, agentes: p.agentes.slice(), idioma: p.idioma || 'auto' };
   pintarAjustes(); hoja('ajustes', true);
 }
 function pintarAjustes() {
@@ -1114,9 +1119,10 @@ function pintarAjustes() {
     '<span class="aj-tiras">' + ds.map((d) => '<i style="background:' + TODOS.find((x) => x[0] === d)[2] + '"></i>').join('') + '</span><b>' + nombre + '</b>',
     '<small>' + ds.map((d) => TODOS.find((x) => x[0] === d)[1]).join(', ') + '</small>')).join('');
   $('ajTarjeta').innerHTML = Object.entries(TARJETAS).map(([k, [nombre, txt]]) => op('tarjeta', k, ajustes.tarjeta === k, 'radio', '<i class="ph ' + MODOS[k][0] + ' aj-ico"></i><b>' + nombre + '</b>', '<small>' + txt + '</small>')).join('');
-  $('ajAgentes').innerHTML = Object.entries(AGENTES).map(([k, [nombre, ico]]) => op('agentes', k, ajustes.agentes.includes(k), 'checkbox', '<i class="ph ' + ico + ' aj-ico"></i><b>' + nombre + '</b>', '<small>' + (ajustes.agentes.includes(k) ? 'Conectado al guardar' : 'Sin conectar') + '</small>')).join('');
+  $('ajAgentes').innerHTML = Object.entries(AGENTES).map(([k, [nombre, ico]]) => op('agentes', k, ajustes.agentes.includes(k), 'checkbox', '<i class="ph ' + ico + ' aj-ico"></i><b>' + nombre + '</b>', '<small>' + (ajustes.agentes.includes(k) ? tr('Conectado al guardar') : tr('Sin conectar')) + '</small>')).join('');
+  $('ajIdioma').innerHTML = Object.entries(IDIOMAS).map(([k, [nombre, txt]]) => op('idioma', k, ajustes.idioma === k, 'radio', '<i class="ph ph-translate aj-ico"></i><b>' + nombre + '</b>', txt ? '<small>' + tr(txt) + '</small>' : '')).join('');
   $('ajGuardar').disabled = !ajustes.tema || !ajustes.agentes.length;
-  $('ajNota').textContent = !ajustes.tema ? 'Elige un estilo para empezar.' : ajustes.agentes.includes('codex') ? 'Codex pide aprobar los hooks nuevos: ábrelo y apruébalos en /hooks.' : 'Puedes cambiarlo cuando quieras: mantén pulsado un atajo y toca Personalizar.';
+  $('ajNota').textContent = !ajustes.tema ? tr('Elige un estilo para empezar.') : ajustes.agentes.includes('codex') ? tr('Codex pide aprobar los hooks nuevos: ábrelo y apruébalos en /hooks.') : tr('Puedes cambiarlo cuando quieras: mantén pulsado un atajo y toca Personalizar.');
 }
 $('ajustes').addEventListener('click', (e) => {
   const b = e.target.closest('[data-aj]'); if (!b) return;
@@ -1136,7 +1142,7 @@ const app0 = $('app');
 let ultimo = null;
 function pintarRadio(s) {
   const w = s.sesiones.find((x) => x.estado === 'waiting'), t = w && dur(s.ahora - w.desde);
-  const h = '<small>Radio de equipo</small>' + (w ? '<b>' + esc(w.carpeta) + '</b><p>' + (t === 'ahora' ? 'Acabo de entrar en boxes, te espero.' : 'Te espero en boxes, llevo ' + t.trim() + ' parado.') + '</p>' : '<b>Sin mensajes</b><p>Nadie te espera en boxes.</p>');
+  const h = '<small>' + tr('Radio de equipo') + '</small>' + (w ? '<b>' + esc(w.carpeta) + '</b><p>' + (t === tr('ahora') ? tr('Acabo de entrar en boxes, te espero.') : tr('Te espero en boxes, llevo {t} parado.', { t: t.trim() })) + '</p>' : '<b>' + tr('Sin mensajes') + '</b><p>' + tr('Nadie te espera en boxes.') + '</p>');
   if ($('radio').dataset.h !== h) $('radio').innerHTML = $('radio').dataset.h = h;
 }
 // Al cambiar de diseño se redibuja lo que no es solo CSS: medidores, brújula y el tipo de mando de volumen.
@@ -1184,7 +1190,7 @@ function pintarAvisos() {
   const on = app.avisos(), b = $('bell');
   b.hidden = false; b.classList.toggle('on', on);
   b.setAttribute('aria-pressed', String(on));
-  b.setAttribute('aria-label', on ? 'Quitar los avisos de sesiones que esperan' : 'Avisarme cuando una sesión espere');
+  b.setAttribute('aria-label', on ? tr('Quitar los avisos de sesiones que esperan') : tr('Avisarme cuando una sesión espere'));
   b.firstElementChild.className = on ? 'ph-fill ph-bell-ringing' : 'ph ph-bell-slash';
 }
 // Botón Atrás del móvil: cierra la hoja que esté abierta.
@@ -1192,14 +1198,14 @@ function atras() { return cerrarHojas(); }
 if (app) {
   pintarAvisos();
   $('bell').addEventListener('click', () => app.ponerAvisos(!app.avisos()));
-  $('offline').textContent = 'Sin conexión con el PC. Toca para revisar';
+  $('offline').textContent = tr('Sin conexión con el PC. Toca para revisar');
   $('offline').addEventListener('click', () => app.conexion());
 }
 
 async function poll() {
   try {
     const r = await api('/api/estado');
-    if (r.status === 401) { setText($('sumTxt'), 'Sin acceso: abre la URL del PC'); return; }
+    if (r.status === 401) { setText($('sumTxt'), tr('Sin acceso: abre la URL del PC')); return; }
     const s = await r.json();
     if (!cambio.ocupado()) render(s); // a mitad de un cambio de diseño no se toca nada: se pinta en la siguiente
     document.body.classList.remove('off'); fallos = 0;
@@ -1224,19 +1230,19 @@ document.addEventListener('pointermove', (e) => { if (pulsado && Math.hypot(e.cl
 ['pointerup', 'pointercancel'].forEach((n) => document.addEventListener(n, soltar));
 document.addEventListener('contextmenu', (e) => { if (e.target.closest('.tile.tecla')) e.preventDefault(); });
 async function abrirEditor() {
-  try { edAtajos = await (await api('/api/atajos')).json(); } catch (e) { avisar('El PC no responde'); return; }
+  try { edAtajos = await (await api('/api/atajos')).json(); } catch (e) { avisar(tr('El PC no responde')); return; }
   pintarEditor(); hoja('editor', true);
 }
 function pintarEditor() {
   $('edLista').innerHTML = edAtajos.map((a, i) => {
     const dibujo = a.imagen ? '<img src="' + esc(a.imagen) + '" alt="">' : '<i class="ph ph-' + esc(a.icono || 'square') + '"></i>';
-    const cara = a.tipo === 'comando' ? '<span class="cara">' + dibujo + '</span>' : '<button class="cara" data-ed="icono" data-i="' + i + '" aria-label="Cambiar el icono de ' + esc(a.nombre || 'este atajo') + '">' + dibujo + '<i class="ph-fill ph-pencil-simple lapiz"></i></button>';
-    const acc = '<span class="acc"><button data-ed="sube" data-i="' + i + '" aria-label="Subir"><i class="ph ph-arrow-up"></i></button><button data-ed="baja" data-i="' + i + '" aria-label="Bajar"><i class="ph ph-arrow-down"></i></button><button data-ed="quita" data-i="' + i + '" aria-label="Quitar ' + esc(a.nombre) + '"><i class="ph ph-trash"></i></button></span>';
-    if (a.tipo === 'comando') return '<div class="ed-fila">' + cara + '<input value="' + esc(a.nombre) + '" disabled aria-label="Nombre"><span class="fijo">Comando: se edita en config.json</span>' + acc + '</div>';
+    const cara = a.tipo === 'comando' ? '<span class="cara">' + dibujo + '</span>' : '<button class="cara" data-ed="icono" data-i="' + i + '" aria-label="' + tr('Cambiar el icono de {x}', { x: esc(a.nombre || tr('este atajo')) }) + '">' + dibujo + '<i class="ph-fill ph-pencil-simple lapiz"></i></button>';
+    const acc = '<span class="acc"><button data-ed="sube" data-i="' + i + '" aria-label="' + tr('Subir') + '"><i class="ph ph-arrow-up"></i></button><button data-ed="baja" data-i="' + i + '" aria-label="' + tr('Bajar') + '"><i class="ph ph-arrow-down"></i></button><button data-ed="quita" data-i="' + i + '" aria-label="' + tr('Quitar {x}', { x: esc(a.nombre) }) + '"><i class="ph ph-trash"></i></button></span>';
+    if (a.tipo === 'comando') return '<div class="ed-fila">' + cara + '<input value="' + esc(a.nombre) + '" disabled aria-label="' + tr('Nombre') + '"><span class="fijo">' + tr('Comando: se edita en config.json') + '</span>' + acc + '</div>';
     return '<div class="ed-fila" data-i="' + i + '">' + cara +
-      '<input data-c="nombre" value="' + esc(a.nombre) + '" placeholder="Nombre" aria-label="Nombre">' +
-      '<select data-c="tipo" aria-label="Tipo"><option value="abrir"' + (a.tipo === 'abrir' ? ' selected' : '') + '>Abrir</option><option value="teclas"' + (a.tipo === 'teclas' ? ' selected' : '') + '>Teclas</option></select>' +
-      '<input class="valor" data-c="valor" value="' + esc(a.valor) + '" placeholder="' + (a.tipo === 'teclas' ? 'ctrl+shift+s' : 'https://… o C:\\carpeta') + '" aria-label="Destino">' + acc + '</div>';
+      '<input data-c="nombre" value="' + esc(a.nombre) + '" placeholder="' + tr('Nombre') + '" aria-label="' + tr('Nombre') + '">' +
+      '<select data-c="tipo" aria-label="' + tr('Tipo') + '"><option value="abrir"' + (a.tipo === 'abrir' ? ' selected' : '') + '>' + tr('Abrir') + '</option><option value="teclas"' + (a.tipo === 'teclas' ? ' selected' : '') + '>' + tr('Teclas') + '</option></select>' +
+      '<input class="valor" data-c="valor" value="' + esc(a.valor) + '" placeholder="' + (a.tipo === 'teclas' ? 'ctrl+shift+s' : tr('https://… o C:\\carpeta')) + '" aria-label="' + tr('Destino') + '">' + acc + '</div>';
   }).join('');
 }
 $('edLista').addEventListener('input', (e) => {
@@ -1254,19 +1260,19 @@ $('edLista').addEventListener('click', (e) => {
 });
 // Selector de iconos: una rejilla de iconos de Phosphor con nombre en español, en vez de escribir el nombre.
 const ICONOS = [
-  ['globe', 'web internet navegador'], ['google-chrome-logo', 'chrome navegador'], ['youtube-logo', 'youtube vídeo'], ['envelope-simple', 'correo email'], ['chat-circle', 'chat mensajes'],
+  ['globe', 'web internet navegador browser'], ['google-chrome-logo', 'chrome navegador'], ['youtube-logo', 'youtube vídeo'], ['envelope-simple', 'correo email mail'], ['chat-circle', 'chat mensajes messages'],
   ['whatsapp-logo', 'whatsapp'], ['telegram-logo', 'telegram'], ['discord-logo', 'discord'], ['slack-logo', 'slack'], ['x-logo', 'x twitter'],
-  ['instagram-logo', 'instagram'], ['spotify-logo', 'spotify música'], ['music-notes', 'música'], ['headphones', 'auriculares'], ['microphone', 'micrófono'],
-  ['video-camera', 'cámara vídeo llamada'], ['camera', 'foto cámara'], ['image', 'imagen fotos'], ['film-strip', 'película cine'], ['game-controller', 'juegos mando'],
+  ['instagram-logo', 'instagram'], ['spotify-logo', 'spotify música music'], ['music-notes', 'música music'], ['headphones', 'auriculares'], ['microphone', 'micrófono'],
+  ['video-camera', 'cámara vídeo llamada'], ['camera', 'foto cámara'], ['image', 'imagen fotos'], ['film-strip', 'película cine movie'], ['game-controller', 'juegos mando games'],
   ['terminal-window', 'terminal consola claude'], ['code', 'código programar'], ['github-logo', 'github'], ['git-branch', 'git'], ['bug', 'error bug'],
-  ['folder', 'carpeta'], ['folder-open', 'carpeta abierta'], ['download-simple', 'descargas'], ['file-text', 'documento texto'], ['note-pencil', 'notas'],
-  ['calendar', 'calendario'], ['clock', 'reloj hora'], ['timer', 'temporizador'], ['alarm', 'alarma'], ['check-square', 'tareas'],
+  ['folder', 'carpeta'], ['folder-open', 'carpeta abierta'], ['download-simple', 'descargas downloads'], ['file-text', 'documento texto document'], ['note-pencil', 'notas notes'],
+  ['calendar', 'calendario'], ['clock', 'reloj hora time'], ['timer', 'temporizador'], ['alarm', 'alarma'], ['check-square', 'tareas tasks'],
   ['desktop', 'escritorio pc'], ['monitor', 'pantalla monitor'], ['laptop', 'portátil'], ['device-mobile', 'móvil'], ['printer', 'impresora'],
-  ['scissors', 'captura recortar'], ['screencast', 'grabar pantalla'], ['calculator', 'calculadora'], ['lock', 'bloquear candado'], ['power', 'apagar'],
-  ['moon', 'suspender noche'], ['gear', 'ajustes configuración'], ['wifi-high', 'wifi red'], ['bluetooth', 'bluetooth'], ['lightbulb', 'luz idea'],
-  ['house', 'casa inicio'], ['shopping-cart', 'compras tienda'], ['currency-btc', 'bitcoin'], ['wallet', 'cartera dinero'], ['chart-line-up', 'gráfica bolsa'],
-  ['star', 'favorito estrella'], ['heart', 'corazón'], ['rocket', 'cohete'], ['sparkle', 'ia magia'], ['robot', 'robot ia'],
-  ['car', 'coche'], ['airplane', 'avión viaje'], ['map-pin', 'mapa'], ['coffee', 'café'], ['book-open', 'libro leer'],
+  ['scissors', 'captura recortar screenshot'], ['screencast', 'grabar pantalla record screen'], ['calculator', 'calculadora'], ['lock', 'bloquear candado'], ['power', 'apagar shutdown'],
+  ['moon', 'suspender noche sleep'], ['gear', 'ajustes configuración settings'], ['wifi-high', 'wifi red'], ['bluetooth', 'bluetooth'], ['lightbulb', 'luz idea'],
+  ['house', 'casa inicio home'], ['shopping-cart', 'compras tienda shop'], ['currency-btc', 'bitcoin'], ['wallet', 'cartera dinero money'], ['chart-line-up', 'gráfica bolsa stocks'],
+  ['star', 'favorito estrella favorite'], ['heart', 'corazón'], ['rocket', 'cohete'], ['sparkle', 'ia magia ai magic'], ['robot', 'robot ia ai'],
+  ['car', 'coche'], ['airplane', 'avión viaje travel'], ['map-pin', 'mapa map'], ['coffee', 'café'], ['book-open', 'libro leer book read'],
 ];
 let iconoDe = -1;
 function abrirIconos(i) {
@@ -1275,7 +1281,7 @@ function abrirIconos(i) {
 function pintarIconos() {
   const q = $('icBuscar').value.trim().toLowerCase(), actual = (edAtajos[iconoDe] || {}).icono;
   const lista = ICONOS.filter(([n, p]) => !q || p.includes(q) || n.includes(q));
-  $('icRejilla').innerHTML = lista.map(([n, p]) => '<button class="ic-op' + (n === actual ? ' sel' : '') + '" data-icono="' + n + '" aria-label="' + p.split(' ')[0] + '"><i class="ph ph-' + n + '"></i></button>').join('') || '<div class="empty">Ningún icono con ese nombre.</div>';
+  $('icRejilla').innerHTML = lista.map(([n, p]) => '<button class="ic-op' + (n === actual ? ' sel' : '') + '" data-icono="' + n + '" aria-label="' + (IDIOMA === 'es' ? p.split(' ')[0] : n.replace(/-logo$/, '').replace(/-/g, ' ')) + '"><i class="ph ph-' + n + '"></i></button>').join('') || '<div class="empty">' + tr('Ningún icono con ese nombre.') + '</div>';
 }
 $('icBuscar').addEventListener('input', pintarIconos);
 $('edIconos').addEventListener('click', (e) => {
@@ -1289,7 +1295,7 @@ $('edAnadir').addEventListener('click', () => { edAtajos.push({ nombre: '', icon
 $('edGuardar').addEventListener('click', async () => {
   let r = null;
   try { r = await (await api('/api/atajos', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(edAtajos) })).json(); } catch (e) {}
-  if (!r) avisar('El PC no responde'); else if (r.error) avisar(r.error); else { hoja('editor', false); tilesKey = ''; poll(); }
+  if (!r) avisar(tr('El PC no responde')); else if (r.error) avisar(r.error); else { hoja('editor', false); tilesKey = ''; poll(); }
 });
 
 // Aviso breve cuando el PC no ha podido hacer lo que se le ha pedido.
@@ -1308,7 +1314,7 @@ document.addEventListener('click', async (e) => {
   }
   let r = null;
   try { r = await (await api('/api/accion?id=' + encodeURIComponent(b.dataset.a), { method: 'POST' })).json(); } catch (e2) {}
-  if (!r) avisar('El PC no responde'); else if (!r.ok) avisar('No se ha podido abrir ' + (r.nombre || 'este atajo'));
+  if (!r) avisar(tr('El PC no responde')); else if (!r.ok) avisar(tr('No se ha podido abrir {x}', { x: r.nombre || tr('este atajo') }));
 });
 </script>
 </body>
