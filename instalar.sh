@@ -102,7 +102,8 @@ cd "$DESTINO"
 "$NODE" configurar.js
 
 # En Mac lo arranca el LaunchAgent que acaba de crear configurar.js; en Linux se arranca aquí, sin ventana.
-if [ "$PLAT" = linux ]; then nohup "$NODE" server.js >/dev/null 2>&1 & fi
+# setsid lo separa de la terminal: cerrar la ventana no lo para. La salida va a panel.log para poder ver fallos.
+if [ "$PLAT" = linux ]; then setsid nohup "$NODE" server.js >>panel.log 2>&1 </dev/null & fi
 i=0; while [ ! -f token.txt ] && [ $i -lt 40 ]; do sleep 0.25; i=$((i + 1)); done
 sleep 1
 PUERTO=$("$NODE" -p 'require("./config.json").puerto')

@@ -9,6 +9,10 @@ const crypto = require('crypto');
 const { spawn, exec } = require('child_process');
 
 const ROOT = __dirname;
+// Un fallo suelto (un sensor que no se deja leer, una orden que falla) no debe tumbar el panel: se apunta en panel.log y se sigue.
+const logFallo = (e) => { try { fs.appendFileSync(path.join(__dirname, 'panel.log'), new Date().toISOString() + ' ' + ((e && e.stack) || e) + '\n'); } catch {} };
+process.on('uncaughtException', logFallo);
+process.on('unhandledRejection', logFallo);
 const WIN = process.platform === 'win32';
 const HOME = os.homedir();
 const CFG_FILE = path.join(ROOT, 'config.json');
@@ -248,6 +252,9 @@ setInterval(async () => {
 // Linux: temperatura de la CPU en /sys/class/hwmon (coretemp en Intel, k10temp en AMD). En Mac no se lee sin permisos de administrador.
 function leerTempUnix() {
   if (process.platform !== 'linux') return;
+  try { leerTempUnix2(); } catch { cpuTemp = null; }
+}
+function leerTempUnix2() {
   for (const h of carpetas('/sys/class/hwmon')) {
     const d = '/sys/class/hwmon/' + h;
     let nom = ''; try { nom = fs.readFileSync(d + '/name', 'utf8').trim(); } catch {}
