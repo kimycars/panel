@@ -1,0 +1,1315 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Panel">
+<meta name="theme-color" content="#1a0f0a">
+<title>Panel</title>
+<link rel="apple-touch-icon" href="icons/app-180.png">
+<link rel="icon" href="icons/app-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=Barlow+Condensed:wght@600&family=Nunito:wght@600;700;800;900&family=Orbitron:wght@500;700&family=Outfit:wght@300;400;500;600&family=Quicksand:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&family=Saira+Condensed:wght@600;700&family=Share+Tech+Mono&family=Shippori+Mincho:wght@500;700&family=Silkscreen:wght@400;700&family=Space+Mono:wght@400;700&family=Sora:wght@500;600;700&family=Titillium+Web:wght@600;700;900&family=VT323&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Caesar+Dressing&display=swap&text=JapoDragnes%E6%97%A5%E6%9C%AC">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<style>
+/* Salpicadero de un gran turismo de los sesenta: chapa pintada, relojes de aguja con aro cromado,
+   radio de teclas y testigos. Referencias: relojes Smiths del Aston Martin DB5 y radio Becker Europa.
+   Es el diseño de base; los otros cinco (disenos/) cambian el sitio y el aspecto de estas mismas piezas. */
+:root {
+  --negro: #111315;          /* esferas y módulos */
+  --negro-2: #1b1e21;
+  --hueco: #08090a;
+  --marfil: #f0ebdc;         /* rótulos, teclas y números */
+  --marfil-2: #b9b5a8;
+  --aguja: #f4532a;          /* agujas y mandos: el único acento */
+  --ambar: #ffb52e;          /* testigos: te espera / alto */
+  --verde: #63d08a;          /* testigos: terminado / encendido */
+  --azul: #7fb6ff;           /* testigos: trabajando */
+  --rojo: #ff5a4d;           /* silenciado / al límite */
+  --press: rgba(240,235,220,.16);
+  --tx: var(--marfil); --tx2: var(--marfil-2); --tx3: #9b978b;
+  --cromo: linear-gradient(160deg, #fbeec2, #a67c2c 28%, #f3dc95 46%, #6f4d14 62%, #dcb65c 82%, #8a6420); /* latón dorado: aros y junquillos */
+  --metal-raya: #8a6a2c; --metal-apagado: #7a6232; --metal-piloto: #9a7430; --metal-cola: #c9a24e; --cr1: #fdf2cc; --cr2: #a0762a; --cr3: #f5df9b; --cr4: #6a4912; --cr5: #dfba62; --cr6: #855f1d;
+  --r: 18px; --r-sm: 12px; --gap: 14px;
+  --ui: "Barlow", system-ui, sans-serif;
+  --num: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+  --tint: 40, 70, 90;        /* sale de la carátula: ilumina el dial de la radio */
+}
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  color: var(--tx); font: 500 16px/1.35 var(--ui);
+  background: #0b0c0e;
+  -webkit-font-smoothing: antialiased; overflow: hidden;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+button:focus-visible, [tabindex]:focus-visible { outline: 3px solid #ffd27a; outline-offset: 3px; }
+.solo-voz { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.press { transition: transform .12s ease-out, background-color .2s; }
+.press:active { transform: scale(.95); }
+
+/* Módulo: placa negra encajada en la chapa, con junquillo cromado. */
+.modulo { position: relative; }
+.app .modulo { isolation: isolate; }
+.placa { position: absolute; inset: 0; z-index: -1; }
+.modulo.box, .modulo > .placa {
+  border-radius: var(--r); border: 2px solid transparent;
+  background: linear-gradient(var(--negro-2), var(--negro)) padding-box, var(--cromo) border-box;
+  box-shadow: 0 1px 0 rgba(255,255,255,.14), 0 -1px 0 rgba(0,0,0,.35), 0 10px 22px rgba(14,6,2,.5);
+}
+/* Tecla: la misma pieza para atajos, radio y botones de audio. */
+.tecla {
+  display: flex; align-items: center; justify-content: center; border-radius: var(--r-sm); color: var(--marfil);
+  background: linear-gradient(#3b4045, #24282b 60%, #1d2023);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.26), inset 0 -3px 0 rgba(0,0,0,.45), 0 0 0 1.5px var(--hueco), 0 3px 5px rgba(0,0,0,.45);
+  transition: transform .09s ease-out;
+}
+.tecla:active, .tecla.hundida { transform: translateY(2px); box-shadow: inset 0 3px 6px rgba(0,0,0,.6), 0 0 0 1.5px var(--hueco); }
+.tecla.clara { color: #22211d; background: linear-gradient(#fffdf4, #e6e0cf 60%, #cfc8b4); box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 rgba(90,78,50,.4), 0 0 0 1.5px var(--hueco), 0 3px 5px rgba(0,0,0,.45); }
+.tecla.clara:active, .tecla.clara.hundida { box-shadow: inset 0 3px 6px rgba(70,60,35,.55), 0 0 0 1.5px var(--hueco); }
+
+.app {
+  position: relative; isolation: isolate; touch-action: pan-y;
+  height: 100%; display: grid; gap: var(--gap);
+  grid-template: "reloj reloj reloj" auto "a b plan" minmax(0, 1fr) / 1fr 1fr 1fr;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.col { display: flex; flex-direction: column; gap: var(--gap); min-height: 0; min-width: 0; }
+.col.a { grid-area: a; } .col.b { grid-area: b; }
+
+/* ---------- Cuadro de relojes (PC) ---------- */
+.cuadro { --d: 276px; grid-area: reloj; display: grid; grid-template-columns: calc(var(--d) * .66) var(--d) 1fr var(--d) calc(var(--d) * .66); align-items: center; gap: 12px; }
+.esf { min-width: 0; text-align: center; }
+.esf svg { display: block; width: 100%; border-radius: 50%; box-shadow: 0 8px 10px rgba(12,5,2,.5); } /* sombra de caja y no filtro: un filtro se recalcula entero cada vez que se mueve la aguja */
+.esf .pie { margin-top: 6px; font-size: 14px; line-height: 1.25; color: #f0e7da; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.esf.red .pie { white-space: normal; }
+.esf svg text { font-family: var(--num); font-weight: 600; fill: var(--marfil); text-anchor: middle; }
+.ag { transition: transform 1s cubic-bezier(.3,1.25,.5,1); }
+.tambor rect { fill: #050606; stroke: var(--metal-raya); stroke-width: .8; }
+.warm .tambor rect { fill: var(--ambar); } .hot .tambor rect { fill: #d8301c; }
+.esf svg.warm .tambor text { fill: #1a1204; }
+.esf svg.t-warm .grados { fill: var(--ambar); } .esf svg.t-hot .grados { fill: var(--rojo); }
+.centro { text-align: center; min-width: 0; }
+.plana { display: none; }
+.rodillos { display: flex; align-items: center; gap: 3px; }
+.hora { display: inline-flex; align-items: center; gap: 3px; padding: 6px; border-radius: 10px; border: 2px solid transparent; background: linear-gradient(var(--hueco), var(--hueco)) padding-box, var(--cromo) border-box; box-shadow: 0 5px 12px rgba(12,5,2,.45); }
+.dr { text-align: center; --h: 55px; display: block; width: calc(var(--h) * .62); height: var(--h); overflow: hidden; border-radius: 4px; background: #17191b; position: relative; font: 600 calc(var(--h) * .94)/var(--h) var(--num); }
+.dr::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.75), transparent 28%, rgba(255,255,255,.07) 46%, transparent 62%, rgba(0,0,0,.75)); }
+.dr b { display: block; height: var(--h); font-weight: 600; }
+.hora em { width: 8px; font: 600 40px/1 var(--num); font-style: normal; color: var(--marfil-2); }
+.date { margin-top: 10px; font-size: 17px; line-height: 1.25; font-weight: 600; }
+.date::first-letter { text-transform: uppercase; }
+.sys { margin-top: 4px; font-size: 14px; line-height: 1.4; color: #f0e7da; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
+
+/* ---------- Radio (lo que suena) ---------- */
+.np { flex: 1 1 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.dial {
+  flex: 1; min-height: 0; display: grid; grid-template: "cv meta" 1fr "sk sk" auto / auto 1fr; gap: 8px 14px; padding: 12px; border-radius: var(--r-sm); overflow: hidden;
+  position: relative; isolation: isolate;
+}
+.dial > .placa { border-radius: var(--r-sm); background: radial-gradient(120% 130% at 50% 0, rgba(255,255,255,.14), transparent 60%), rgb(var(--tint)); box-shadow: inset 0 3px 12px rgba(0,0,0,.6), inset 0 0 0 1px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.14); transition: background-color 1s; }
+.cover { grid-area: cv; align-self: center; width: 90px; aspect-ratio: 1; border-radius: 8px; background: rgba(0,0,0,.3) center / cover no-repeat; display: flex; align-items: center; justify-content: center; font-size: 40px; color: rgba(255,255,255,.7); box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+.meta { grid-area: meta; align-self: center; min-width: 0; }
+.np .title { font: 600 25px/1.12 var(--num); color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.np .artist { margin-top: 4px; font-size: 15px; color: rgba(255,255,255,.88); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np .time { grid-area: sk; }
+.np.empty .time { visibility: hidden; }
+/* La barra de tiempo es la escala de sintonía. */
+.seek { height: 40px; display: flex; align-items: center; touch-action: none; cursor: pointer; }
+.seek .rail { position: relative; width: 100%; height: 26px; background:
+  repeating-linear-gradient(90deg, rgba(255,255,255,.95) 0 1.5px, transparent 1.5px 10%) 0 100% / calc(100% - 1.5px) 16px no-repeat,
+  repeating-linear-gradient(90deg, rgba(255,255,255,.6) 0 1px, transparent 1px 2%) 0 100% / 100% 8px no-repeat; }
+.seek .rail i { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: #fff; }
+.seek .rail b { position: absolute; left: 0; top: -4px; bottom: -3px; width: 5px; margin-left: -2.5px; border-radius: 2px; background: var(--aguja); box-shadow: 0 0 0 1px rgba(0,0,0,.45), 0 2px 5px rgba(0,0,0,.5); transition: transform .15s; }
+.seek.drag .rail b { transform: scale(1.5, 1.15); }
+.times { display: flex; justify-content: space-between; font: 600 15px/1 var(--num); color: rgba(255,255,255,.92); font-variant-numeric: tabular-nums; }
+.controls { flex: none; display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 8px; }
+.ctl { height: 60px; font-size: 27px; }
+
+/* ---------- Volumen: mando giratorio ---------- */
+.vol { flex: none; padding: 12px 14px; display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
+.mando { --v: 0; position: relative; width: 146px; aspect-ratio: 1; border-radius: 50%; touch-action: none; cursor: grab; }
+.mando:active { cursor: grabbing; }
+/* Corona de rayas: encendidas hasta el nivel. 270 grados de recorrido, desde abajo a la izquierda. */
+.mando::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 225deg, var(--aguja) calc(var(--v) * 2.7deg), var(--metal-apagado) 0 270deg, transparent 0);
+  -webkit-mask: repeating-conic-gradient(from 224.2deg, #000 0 1.6deg, transparent 1.6deg 9deg), radial-gradient(closest-side, transparent 86%, #000 87%); -webkit-mask-composite: source-in; mask: repeating-conic-gradient(from 224.2deg, #000 0 1.6deg, transparent 1.6deg 9deg) intersect, radial-gradient(closest-side, transparent 86%, #000 87%); }
+.mando .rueda { position: absolute; inset: 11%; border-radius: 50%; background: repeating-conic-gradient(#33383c 0 3deg, #15181a 3deg 6deg); box-shadow: 0 7px 14px rgba(0,0,0,.6), 0 0 0 2px var(--hueco); transform: rotate(calc(var(--v) * 2.7deg - 135deg)); }
+.mando .rueda::after { content: ""; position: absolute; left: 50%; top: 1px; width: 5px; height: 15%; margin-left: -2.5px; border-radius: 3px; background: var(--marfil); }
+.mando .tapa { position: absolute; inset: 24%; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid transparent; background: radial-gradient(circle at 35% 25%, #3a3f43, #1a1d1f 70%) padding-box, var(--cromo) border-box; font: 600 34px/1 var(--num); font-variant-numeric: tabular-nums; }
+.muted .mando .tapa { font-size: 17px; color: var(--rojo); }
+.muted .mando::before { filter: grayscale(1); }
+.botones { display: grid; gap: 8px; }
+.botones .tecla { min-height: 44px; justify-content: flex-start; gap: 10px; padding: 0 12px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.botones .tecla i { font-size: 21px; }
+.botones .tecla.off { color: var(--rojo); }
+.tecla[hidden] { display: none; }
+
+/* ---------- Hojas ---------- */
+.sheet { position: fixed; inset: 0; z-index: 50; background: rgba(6,18,30,.68); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.sheet.on { opacity: 1; pointer-events: auto; cursor: pointer; }
+.sheet .box { cursor: default; width: 660px; max-width: calc(100vw - 32px); max-height: 88vh; display: flex; flex-direction: column; padding: 18px; gap: 14px; transform: translateY(14px) scale(.98); transition: transform .25s cubic-bezier(.2,.9,.3,1); }
+.sheet.on .box { transform: none; }
+.sheet .hd { display: flex; align-items: center; justify-content: space-between; }
+.sheet h3 { font: 600 22px/1.2 var(--num); }
+.sheet .close { width: 44px; height: 44px; border-radius: var(--r-sm); font-size: 22px; display: flex; align-items: center; justify-content: center; color: var(--tx2); }
+.sheet .close:active { background: var(--press); }
+.outs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.out { justify-content: flex-start; gap: 10px; min-height: 58px; padding: 8px 12px; text-align: left; font-size: 15px; font-weight: 600; }
+.out i { font-size: 22px; flex: none; }
+.out span { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; }
+.apps { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+.ap { display: grid; grid-template-columns: 40px 150px 1fr 48px; align-items: center; gap: 10px; }
+.ap .ic { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: #2b2f33; font-size: 20px; color: var(--tx2); overflow: hidden; }
+.ap .ic img { width: 30px; height: 30px; }
+.ap .nm { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap .mu { width: 44px; height: 44px; border-radius: var(--r-sm); font-size: 20px; display: flex; align-items: center; justify-content: center; color: var(--tx2); }
+.ap .mu:active { background: var(--press); }
+.ap.muted .mu { color: var(--rojo); }
+.apps .empty { color: var(--tx2); font-size: 15px; padding: 10px 2px; }
+.slider { position: relative; height: 44px; border-radius: 10px; background: var(--hueco); box-shadow: inset 0 2px 6px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.12); overflow: hidden; touch-action: none; cursor: pointer; }
+.slider .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(#454b50, #2e3337); border-right: 4px solid var(--aguja); }
+.slider .num { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font: 600 20px/1 var(--num); font-variant-numeric: tabular-nums; }
+.ap.muted .fill { border-color: #6a6f73; }
+
+/* ---------- Atajos: teclas ---------- */
+.tiles { flex: none; padding: 12px 0 9px; }
+.pager { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
+.pager::-webkit-scrollbar { display: none; }
+.page { flex: 0 0 100%; scroll-snap-align: start; padding: 2px 13px 5px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
+.dots { display: flex; justify-content: center; gap: 7px; padding-top: 6px; }
+.dots i { width: 18px; height: 4px; border-radius: 2px; background: #4a4f53; transition: background-color .2s; }
+.dots i.on { background: var(--aguja); }
+.tile { position: relative; aspect-ratio: 1; font-size: 33px; }
+.tile .cara { position: absolute; inset: 5px 5px 8px; border-radius: 8px; overflow: hidden; }
+.tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile .badge { position: absolute; right: 2px; bottom: 5px; width: 24px; height: 24px; border-radius: 7px; background: var(--negro); display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.aviso { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 60; max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: 12px; background: #ffd9d2; color: #6d1410; font-size: 18px; font-weight: 600; pointer-events: none; opacity: 0; transform: translate(-50%, 12px); transition: opacity .2s, transform .2s; }
+.aviso.on { opacity: 1; transform: translate(-50%, 0); }
+.tile.fired { outline: 3px solid var(--aguja); outline-offset: 1px; }
+/* Atajo con estado (config "puerto"): piloto verde encendido, apagado en gris, ámbar mientras cambia. */
+.tile.vivo-off .cara { filter: grayscale(1) brightness(.6); }
+.tile .piloto { position: absolute; right: 5px; top: 4px; width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--negro); background: #5b6064; }
+.tile .piloto.on { background: var(--verde); }
+.tile .piloto.cambiando { background: var(--ambar); animation: parpadeo 1s ease-in-out infinite; }
+@keyframes parpadeo { 50% { opacity: .35; } }
+
+/* ---------- Editor de atajos (mantener pulsado un atajo) ---------- */
+.sheet.editor .box { width: 760px; }
+.ed-lista { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 0; }
+.ed-fila { display: grid; grid-template-columns: 44px minmax(0, 1.1fr) 112px minmax(0, 1.6fr) auto; align-items: center; gap: 8px; }
+.ed-fila .cara { position: relative; width: 44px; height: 44px; border-radius: var(--r-sm); display: grid; place-items: center; font-size: 26px; color: var(--marfil); background: #22272b; border: 1px solid #3a4046; }
+.ed-fila .cara img { width: 30px; height: 30px; border-radius: 7px; }
+.ed-fila .cara .lapiz { position: absolute; right: -4px; bottom: -4px; font-size: 13px; padding: 3px; border-radius: 50%; background: var(--marfil); color: #15191c; }
+.ed-fila span.cara .lapiz { display: none; }
+.ed-iconos { position: absolute; inset: 64px 18px 18px; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: var(--r); background: var(--placa, #1b1f22); border: 1px solid var(--linea, #3a4046); box-shadow: 0 20px 50px rgba(0,0,0,.5); z-index: 2; }
+.ed-iconos[hidden] { display: none; }
+.ed-iconos .hd { display: flex; gap: 10px; }
+.ed-iconos input { flex: 1; min-height: 44px; padding: 0 12px; border-radius: var(--r-sm); border: 1px solid #3a4046; background: #15191c; color: var(--tx); font: inherit; font-size: 16px; }
+.ic-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; overflow-y: auto; align-content: start; }
+.ic-op { height: 56px; border-radius: var(--r-sm); display: grid; place-items: center; font-size: 28px; color: var(--tx); background: #22272b; }
+.ic-op.sel { outline: 2px solid var(--aguja); }
+.ic-op:active { transform: scale(.94); }
+.sheet.editor .box { position: relative; }
+.ed-fila :is(input, select) { min-height: 44px; min-width: 0; padding: 0 10px; border-radius: var(--r-sm); border: 1px solid #3a4046; background: #15191c; color: var(--tx); font: inherit; font-size: 15px; }
+.ed-fila .fijo { grid-column: 3 / 5; font-size: 14px; color: var(--tx2); }
+.ed-fila .acc { display: flex; gap: 2px; }
+.ed-fila .acc button, .ed-pie button { min-width: 44px; min-height: 44px; border-radius: var(--r-sm); display: grid; place-items: center; font-size: 19px; color: var(--tx2); }
+.ed-fila .acc button:active, .ed-pie button:active { background: var(--press); }
+.ed-pie { display: flex; align-items: center; gap: 10px; }
+.ed-pie .nota { flex: 1; font-size: 13px; color: var(--tx2); line-height: 1.35; }
+.ed-pie button { padding: 0 16px; font-size: 16px; font-weight: 600; display: flex; gap: 8px; }
+.ed-pie .guardar { background: var(--marfil); color: #15191c; }
+@media (max-width: 760px) { .ed-fila { grid-template-columns: 40px 1fr; padding-bottom: 8px; border-bottom: 1px solid #2c3236; } .ed-fila > :not(.cara), .ed-fila .fijo { grid-column: 2; } .ed-fila > .cara { align-self: start; margin-top: 4px; } .ed-fila .acc { order: 9; justify-content: flex-end; } .ed-pie .nota { display: none; } }
+
+
+/* ---------- Personalizar y tareas ---------- */
+.sheet.ajustes .box { width: 820px; overflow-y: auto; }
+.aj-grupo h4 { font: 600 14px/1.2 var(--num); letter-spacing: .04em; color: var(--tx2); margin-bottom: 8px; }
+.aj-ops { display: grid; gap: 10px; } .aj-ops.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); } .aj-ops.dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.aj-op { min-height: 76px; padding: 12px 14px; border-radius: var(--r-sm); text-align: left; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 10px; color: var(--tx); background: rgba(255,255,255,.05); border: 1.5px solid rgba(255,255,255,.14); transition: border-color .15s, background .15s, transform .1s; }
+.aj-op:active { transform: scale(.98); }
+.aj-op.on { border-color: var(--aguja, var(--ambar)); background: rgba(255,255,255,.1); }
+.aj-op b { font-size: 17px; font-weight: 600; }
+.aj-op small { grid-column: 1 / -1; font-size: 13px; line-height: 1.3; color: var(--tx2); }
+.aj-ico { font-size: 22px; color: var(--ambar); }
+.aj-tiras { display: flex; gap: 3px; } .aj-tiras i { width: 12px; height: 26px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+#ajGuardar:disabled { opacity: .4; }
+.sheet.tareas .box { width: 620px; }
+.ta-nueva { display: flex; gap: 10px; } .ta-nueva input, .ta-fila input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: var(--r-sm); border: 1px solid #3a4046; background: #15191c; color: var(--tx); font: inherit; font-size: 16px; }
+.ta-nueva button { min-height: 44px; padding: 0 16px; border-radius: var(--r-sm); font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; background: var(--marfil); color: #15191c; }
+.ta-lista { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 0; }
+.ta-fila { display: flex; align-items: center; gap: 8px; } .ta-fila button { min-width: 44px; min-height: 44px; border-radius: var(--r-sm); display: grid; place-items: center; font-size: 22px; color: var(--tx2); }
+.ta-fila .ta-check { color: var(--ambar); } .ta-fila.hecha input { text-decoration: line-through; color: var(--tx2); }
+.ta-vacia { color: var(--tx2); font-size: 15px; padding: 8px 0; }
+@media (max-width: 760px) { .aj-ops.tres, .aj-ops.dos { grid-template-columns: 1fr; } }
+/* En la tarjeta grande, las tareas y los botones del cronómetro se tocan. */
+.plan .limite[role] { cursor: pointer; } .plan .limite[aria-disabled="true"] { opacity: .45; }
+.plan .limite.tarea .pn, .plan .limite[data-crono] .pn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; display: block; }
+.plan .limite.tarea .h, .plan .limite[data-crono]:not(.reloj) .h { font-size: 1.2em !important; line-height: 1 !important; }
+.app.escena:is([data-d="jardin"], [data-d="hiperdeportivo"]) .plan[data-modo="tareas"] .limite:nth-child(n+4) { display: none !important; }
+/* Con esfera, la cifra grande repetiría lo que ya dice la esfera. */
+.app[data-d="salpicadero"] .plan:not([data-modo="tiempo"]) .semana { display: none !important; }
+.plan .limite.hecha .pn { text-decoration: line-through; opacity: .6; } .plan .limite .h i { font-size: 1.1em; vertical-align: -2px; }
+.plan .top em[role=button] { cursor: pointer; display: flex; align-items: center; gap: 5px; }
+.plan:not([data-modo="tiempo"]) .semana { flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; }
+.semana .grande { font: 600 46px/1 var(--num); font-variant-numeric: tabular-nums; color: var(--marfil, currentColor); }
+.semana .pie-grande { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--tx2); }
+/* Donde la cifra grande tiene su hueco, la fila de la hora sobra. */
+.app.escena:is([data-d="nave"], [data-d="neon"], [data-d="plano"]) .plan[data-modo="crono"] .limite.reloj { display: none !important; }
+.app.escena[data-d="nave"] .plan:not([data-modo="tiempo"]) .semana .grande { font-size: 26px; }
+.app.escena[data-d="neon"] .plan:not([data-modo="tiempo"]) .semana { flex-direction: row; gap: 10px; background: none; }
+.app.escena[data-d="neon"] .plan:not([data-modo="tiempo"]) .semana .grande { font-size: 30px; color: #f9f002; }
+/* En la terminal hay dos renglones: las filas van en dos columnas. */
+.app.escena[data-d="terminal"] .plan:not([data-modo="tiempo"]) .limites { display: grid !important; grid-template-columns: 1fr 1fr; column-gap: 28px; align-content: start; }
+/* En el plano la lista no cabe en su renglón: con tareas ocupa el hueco grande. */
+.app.escena[data-d="plano"] .plan[data-modo="tareas"] .semana { display: none !important; }
+.app.escena[data-d="plano"] .plan[data-modo="tareas"] .limites { left: 110px !important; top: 522px !important; width: 690px !important; height: 150px !important; display: grid !important; grid-template-columns: 1fr 1fr; gap: 4px 24px; align-content: start; }
+.plan[data-modo="crono"] .marcador { cursor: pointer; }
+/* ---------- Metal del salpicadero: dorado (por defecto) o plateado ---------- */
+html[data-metal="plata"] { --cr1: #fbfcfc; --cr2: #878d91; --cr3: #eef0f1; --cr4: #565c60; --cr5: #ced2d4; --cr6: #6c7276; }
+html[data-metal="plata"] :is(.app, .sheet)[data-d="salpicadero"] { --cromo: linear-gradient(160deg, #f7f8f8, #8c9296 28%, #e9ebec 46%, #5d6367 62%, #c9cdd0 82%, #72787c); --metal-raya: #4c5156; --metal-apagado: #54595d; --metal-piloto: #5c6266; --metal-cola: #8b9195; }
+.metal { width: 48px; height: 44px; margin: 2px auto 0; display: grid; place-items: center; border-radius: 12px; }
+.metal i { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #f3dc95, #a67c2c 49%, #15181a 49% 52%, #eef0f1 52%, #878d91); box-shadow: 0 0 0 1.5px #050607, 0 2px 5px rgba(0,0,0,.6); transition: transform .25s cubic-bezier(.23,1,.32,1); }
+html[data-metal="plata"] .metal i { transform: rotate(180deg); }
+.metal:active i { filter: brightness(1.2); }
+.app:not([data-d="salpicadero"]) .metal { display: none; }
+
+/* ---------- Garaje de Monoplaza: coche y circuito ---------- */
+.a-garaje, .pista-nombre { display: none; }
+.sheet.garaje .box { width: 1000px; }
+.garaje .box > h3 { margin-top: 2px; }
+.equipos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; flex: none; }
+.circuitos { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: 82px; align-content: start; gap: 6px; overflow-y: auto; min-height: 0; }
+.garaje :is(.equipos, .circuitos) button { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 4px; border-radius: var(--r-sm); font-size: 14px; font-weight: 600; line-height: 1.1; box-shadow: inset 0 0 0 2px transparent; }
+.garaje button[aria-pressed="true"] { background: var(--press); box-shadow: inset 0 0 0 2px var(--equipo); }
+.equipos button { touch-action: manipulation; } .equipos img { height: 168px; } .equipos span { min-height: 2.2em; display: grid; place-items: center; }
+.circuitos svg { width: 100%; height: 48px; flex: none; fill: none; stroke: currentColor; stroke-width: 8; stroke-linejoin: round; }
+.circuitos button[aria-pressed="true"] svg { stroke: var(--equipo); }
+
+/* ---------- Claude Code: testigos ---------- */
+.claude { flex: 1; padding: 11px 13px; display: flex; flex-direction: column; min-height: 0; }
+body.alert .claude > .placa { background: linear-gradient(#33270f, #1c1509) padding-box, linear-gradient(var(--ambar), var(--ambar)) border-box; }
+.claude h2, .plan .top { font: 600 21px/1.2 var(--num); display: flex; align-items: center; gap: 9px; padding-bottom: 7px; }
+.cl-logo { position: relative; width: 22px; height: 22px; border-radius: 6px; overflow: hidden; flex: none; }
+.cl-logo i { font-size: 22px; color: var(--ambar); }
+.claude h2 .sum { margin-left: auto; color: var(--ambar); font-size: 18px; }
+.list { overflow-y: auto; display: flex; flex-direction: column; gap: 5px; scrollbar-width: none; }
+.list::-webkit-scrollbar { display: none; }
+.s { --c: #5b6064; cursor: pointer; display: flex; align-items: center; gap: 11px; min-height: 40px; padding: 4px 10px 4px 7px; border-radius: 9px; flex: none; font-size: 16px; background: rgba(240,235,220,.05); }
+/* Piloto con lente: el color dice el estado; el tiempo a la derecha lleva el mismo. */
+.s .dot { width: 26px; height: 16px; border-radius: 4px; flex: none; background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.6), transparent 60%), var(--c); box-shadow: 0 0 0 1.5px var(--hueco), 0 0 0 2.5px var(--metal-piloto); }
+.s .name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s .when { color: var(--c); font: 600 17px/1 var(--num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.s.waiting { --c: var(--ambar); background: rgba(255,181,46,.16); }
+.s.working { --c: var(--azul); } .s.done { --c: var(--verde); }
+.s.working .dot { animation: parpadeo 1.4s ease-in-out infinite; }
+.s:active { background: var(--press); }
+.s.out { opacity: 0; transform: translateX(16px); transition: opacity .25s, transform .25s; }
+.s.new { animation: enter .4s cubic-bezier(.16,1,.3,1) both; }
+@keyframes enter { from { opacity: 0; transform: translateY(4px); } }
+.claude .hint { font-size: 13px; color: var(--tx2); padding: 6px 2px 0; }
+.nothing { color: var(--tx2); font-size: 15px; padding: 6px 2px; }
+/* Campana de avisos: solo dentro de la app de Android. */
+.bell { width: 44px; height: 44px; margin: -10px -8px -10px 0; border-radius: 12px; font-size: 21px; display: flex; align-items: center; justify-content: center; color: var(--tx2); }
+.bell[hidden] { display: none; }
+.sum:empty + .bell { margin-left: auto; }
+.bell.on { color: var(--marfil); }
+.bell:active { background: var(--press); }
+
+/* ---------- Tiempo de Claude: horas trabajando hoy y esta semana ---------- */
+.plan { grid-area: plan; padding: 11px 15px; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.plan .top > i { font-size: 22px; color: var(--ambar); }
+.plan .top em { margin-left: auto; font-style: normal; font-size: 18px; color: var(--tx2); }
+.plan .top em b { color: var(--marfil); font-size: 22px; }
+.nbody { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.aguja-plan { flex: 1 1 0; min-height: 90px; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.marcador { height: 100%; max-height: 230px; min-width: 0; aspect-ratio: 1; display: block; }
+.marcador { color: var(--marfil); }
+.marcador text { font-family: var(--num); font-weight: 600; text-anchor: middle; fill: currentColor; }
+.marcador .m2 { color: #a39f92; } .marcador .arco { stroke: var(--aguja); } .marcador .va { fill: var(--aguja); } .marcador .cola { fill: var(--b-cola, var(--metal-cola)); }
+.marcador .proy circle { fill: #33383c; } .marcador .proy.va circle { fill: var(--aguja); } .marcador .proy.va text { fill: #1a0803; }
+.marcador .needle { transition: transform 1.2s cubic-bezier(.34,1.3,.5,1); }
+.marcador.off .needle { opacity: .3; }
+.reinicio { flex: 0 1 auto; font-size: 16px; line-height: 1.25; color: var(--tx2); }
+.reinicio b { display: block; font: 600 38px/1 var(--num); color: var(--marfil); }
+.limite { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 10px; padding: 5px 0 6px; border-top: 1px solid #33383c; }
+.limite .pn { font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.limite .pn i { font-style: normal; font-size: 13px; color: var(--ambar); }
+.limite .h { font: 600 21px/1.2 var(--num); font-variant-numeric: tabular-nums; }
+.limite .kpi { grid-column: 1 / -1; font-size: 14px; color: var(--tx2); line-height: 1.3; }
+.limite .kpi b { color: var(--marfil); font-weight: 600; }
+.limite.target .pn::before { content: ""; width: 0; height: 0; border: 6px solid transparent; border-left: 9px solid var(--aguja); border-right: 0; }
+
+.solo-escena { display: none; }
+.contenido { display: contents; }
+.offline { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 5; padding: 11px 20px; border-radius: 10px; background: #7d1f16; border: 2px solid #ffb3a8; color: #fff; font-size: 16px; font-weight: 600; white-space: nowrap; display: none; }
+body.off .offline { display: block; }
+
+/* ---------- iPad en vertical ---------- */
+@media (orientation: portrait), (max-width: 760px) {
+  body { overflow: auto; }
+  .app { height: auto; min-height: 100%; grid-template: "reloj reloj" auto "a b" auto "plan plan" auto / 1fr 1fr; align-content: start; }
+  .cuadro { --d: 27vw; grid-template-columns: calc(var(--d) * .66) var(--d) var(--d) calc(var(--d) * .66); justify-content: space-between; row-gap: 16px; }
+  .centro { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; text-align: left; }
+  .centro { grid-template-columns: auto 1fr auto auto; } .metal { margin: 0; }
+  .dr { --h: 60px; } .date { margin: 0; font-size: 21px; } .sys { margin: 0; text-align: right; }
+  .claude { min-height: 260px; }
+  .nbody { display: grid; grid-template-columns: 260px 1fr; gap: 26px; align-items: center; }
+  .aguja-plan { flex-direction: column; gap: 6px; } .marcador { height: 230px; } .reinicio { text-align: center; } .reinicio b { display: inline; font-size: 26px; }
+  .limite:first-child { border-top: 0; }
+}
+/* ---------- Móvil (app de android/ o navegador estrecho): una columna, primero Claude Code ---------- */
+@media (max-width: 600px) {
+  :root { --gap: 12px; }
+  .app { display: flex; flex-direction: column; min-height: 0; padding: 12px; }
+  .col { display: contents; }
+  .claude { order: 1; flex: none; min-height: 0; }
+  .np { order: 2; flex: none; } .vol { order: 3; } .tiles { order: 4; } .cuadro { order: 5; } .plan { order: 6; flex: none; }
+  .s { min-height: 48px; } .list { max-height: 264px; }
+  .cover { width: 84px; }
+  .cuadro { grid-template-columns: 1fr 1fr; gap: 14px 12px; align-items: start; margin: 6px 0; }
+  .centro { grid-template-columns: auto 1fr; } .metal { grid-area: 2 / 2; justify-self: end; margin: -12px 0; } .sys { grid-area: 2 / 1 / 3 / -1; flex-direction: row; justify-content: space-between; } .date { font-size: 18px; }
+  .esf.grande { order: -1; } .centro { order: -2; }
+  .dr { --h: 54px; }
+  .esf .pie { white-space: normal; font-size: 14px; }
+  .nbody { grid-template-columns: 128px 1fr; gap: 16px; } .marcador { height: 128px; } .reinicio { font-size: 14px; } .reinicio b { font-size: 21px; }
+  /* Al deslizar la página con el dedo encima de una barra, la página se mueve y la barra no cambia (ver "movil" en el script). */
+  .slider, .seek { touch-action: pan-y; }
+  .sheet { align-items: flex-end; }
+  .sheet .box { width: 100%; max-width: none; max-height: 86vh; border-radius: 20px 20px 0 0; padding: 16px; transform: translateY(40px); }
+  .outs { grid-template-columns: repeat(2, 1fr); }
+  .equipos { display: flex; overflow-x: auto; } .equipos button { flex: 0 0 78px; } .circuitos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sheet.garaje .box { width: 100%; }
+  .ap { grid-template-columns: 36px 1fr 44px; gap: 4px 10px; }
+  .ap .slider { grid-column: 1 / 3; grid-row: 2; } .ap .mu { grid-row: 2; grid-column: 3; } .ap .nm { grid-column: 2 / 4; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+<link rel="stylesheet" href="disenos/disenos.css">
+<script src="disenos/circuitos.js"></script>
+<script src="disenos/disenos.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="cromo" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" style="stop-color:var(--cr1)"/><stop offset=".28" style="stop-color:var(--cr2)"/><stop offset=".45" style="stop-color:var(--cr3)"/><stop offset=".62" style="stop-color:var(--cr4)"/><stop offset=".82" style="stop-color:var(--cr5)"/><stop offset="1" style="stop-color:var(--cr6)"/></linearGradient>
+  <radialGradient id="esfera" cx=".5" cy=".38" r=".68"><stop offset="0" stop-color="#24282b"/><stop offset=".7" stop-color="#131517"/><stop offset="1" stop-color="#08090a"/></radialGradient>
+  <linearGradient id="cristal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".17"/><stop offset="1" stop-color="#fff" stop-opacity=".01"/></linearGradient>
+  <radialGradient id="buje" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#5a6064"/><stop offset="1" stop-color="#0d0f10"/></radialGradient>
+</defs></svg>
+
+<div id="fondo" aria-hidden="true"></div>
+<main class="app" id="app">
+  <section class="cuadro" aria-label="Estado del PC">
+    <div class="esf g-ram" id="gRam"></div>
+    <div class="esf g-cpu grande" id="gCpu"></div>
+    <div class="centro">
+      <div class="hora" id="clock" role="img"><span class="rodillos"></span><span class="plana"></span></div>
+      <div class="date" id="date"></div>
+      <div class="sys"><span id="up"></span></div>
+      <button class="metal" id="metal"><i></i></button>
+    </div>
+    <div class="esf g-gpu grande" id="gGpu"></div>
+    <div class="esf g-red red" id="gNet"></div>
+    <i class="placa solo-escena"></i>
+    <button class="a-garaje" data-hoja="garaje" aria-haspopup="dialog" aria-label="Cambiar de coche o de circuito"><span id="equipoTxt"></span><i class="ph-fill ph-caret-down"></i></button>
+    <div class="luces" id="luces" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </section>
+
+  <section class="col a">
+    <div class="modulo np empty" id="np"><i class="placa"></i>
+      <div class="dial"><i class="placa"></i>
+        <div class="cover" id="cover" role="img" aria-label="Carátula"><i class="ph-fill ph-music-notes"></i></div>
+        <div class="meta">
+          <div class="title" id="npTitle">Nada sonando</div>
+          <div class="artist" id="npArtist">Pon música en el PC</div>
+        </div>
+        <div class="time">
+          <div class="seek" id="seek" role="slider" aria-label="Posición" tabindex="0"><div class="rail"><i id="npBar"></i><b id="npKnob"></b></div></div>
+          <div class="times"><span id="npPos">0:00</span><span id="npDur">0:00</span></div>
+        </div>
+      </div>
+      <svg class="circuito" id="circuito" viewBox="0 0 304 190" aria-hidden="true"></svg>
+      <button class="pista-nombre" data-hoja="garaje" aria-haspopup="dialog" aria-label="Cambiar de circuito"><span id="pistaTxt"></span><i class="ph-fill ph-caret-down"></i></button>
+      <div class="controls">
+        <button class="ctl c-prev tecla" data-a="prev" aria-label="Anterior"><i class="ph-fill ph-skip-back"></i></button>
+        <button class="ctl c-play tecla clara" id="playBtn" data-a="playpause" aria-label="Reproducir o pausar"><i class="ph-fill ph-play" id="playIcon"></i></button>
+        <button class="ctl c-next tecla" data-a="next" aria-label="Siguiente"><i class="ph-fill ph-skip-forward"></i></button>
+      </div>
+    </div>
+
+    <div class="modulo vol" id="vol"><i class="placa"></i>
+      <div class="mando" id="mando" role="slider" aria-label="Volumen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="rueda"></div><div class="tapa" id="volNum">0</div></div>
+      <div class="botones">
+        <button class="tecla b-mute" id="muteBtn" data-a="mute" aria-label="Silenciar el sonido"><i class="ph-fill ph-speaker-high" id="volIcon"></i>Sonido</button>
+        <button class="tecla b-mic" id="micBtn" data-au="mic" aria-label="Silenciar micrófono" hidden><i class="ph-fill ph-microphone"></i>Micro</button>
+        <button class="tecla b-mezcla" data-au="abrir" aria-label="Salidas y volumen por app"><i class="ph ph-sliders-horizontal"></i>Mezclador</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="col b">
+    <div class="modulo tiles"><i class="placa"></i><div id="tiles" class="contenido"></div></div>
+    <div class="modulo claude"><i class="placa"></i>
+      <h2 class="cl-top"><span class="cl-logo"><i class="ph-fill ph-terminal-window"></i></span>Claude Code<span class="sum" id="sumTxt"></span><button class="bell press" id="bell" hidden aria-label="Avisos"><i class="ph ph-bell-slash"></i></button></h2>
+      <div class="list" id="list"></div>
+      <div class="hint" id="hint" hidden>Toca una sesión para quitarla</div>
+      <div class="radio" id="radio"></div>
+    </div>
+  </section>
+
+  <section class="modulo plan" id="plan"><i class="placa"></i>
+    <div class="top"><i class="ph-fill ph-timer" id="pIcono"></i><span id="pNombre">Tiempo</span><em id="pEm" title="Sesiones trabajando ahora">Ahora <b id="pCuenta">-</b></em></div>
+    <div class="nbody">
+      <div class="aguja-plan"><svg class="marcador" id="marcador" viewBox="-104 -104 208 208" role="img" aria-label="Horas de tus agentes trabajando hoy"></svg><div class="reinicio" id="reinicio"></div></div>
+      <div class="limites" id="limites"></div>
+      <div class="semana" id="semana" aria-hidden="true"></div>
+    </div>
+  </section>
+</main>
+<div class="offline" id="offline" role="status">Sin conexión con el PC. Reintentando…</div>
+
+<div class="sheet" id="sheet" aria-hidden="true" inert>
+  <div class="modulo box" role="dialog" aria-label="Audio">
+    <div class="hd"><h3>Salida</h3><button class="close press" data-au="cerrar" aria-label="Cerrar"><i class="ph ph-x"></i></button></div>
+    <div class="outs" id="outs"></div>
+    <h3>Entrada</h3>
+    <div class="outs" id="ins"></div>
+    <h3>Aplicaciones</h3>
+    <div class="apps" id="apps"></div>
+  </div>
+</div>
+<div class="sheet editor" id="editor" aria-hidden="true" inert>
+  <div class="modulo box" role="dialog" aria-modal="true" aria-label="Editar atajos">
+    <div class="hd"><h3>Atajos</h3><button class="close press" data-cerrar="editor" aria-label="Cerrar"><i class="ph ph-x"></i></button></div>
+    <div class="ed-lista" id="edLista"></div>
+    <div class="ed-iconos" id="edIconos" hidden>
+      <div class="hd"><input id="icBuscar" placeholder="Buscar: correo, música, carpeta…" aria-label="Buscar icono" autocapitalize="off"><button class="close press" data-ic="cerrar" aria-label="Cerrar"><i class="ph ph-x"></i></button></div>
+      <div class="ic-rejilla" id="icRejilla"></div>
+    </div>
+    <div class="ed-pie">
+      <button id="edAnadir"><i class="ph ph-plus"></i>Añadir</button><button id="edPersonalizar"><i class="ph ph-sliders-horizontal"></i>Personalizar</button>
+      <span class="nota">Toca el icono para cambiarlo. Abrir: una web, carpeta o programa. Teclas: por ejemplo ctrl+shift+s.</span>
+      <button class="guardar" id="edGuardar">Guardar</button>
+    </div>
+  </div>
+</div>
+<div class="sheet ajustes" id="ajustes" aria-hidden="true" inert>
+  <div class="modulo box" role="dialog" aria-modal="true" aria-labelledby="ajTit">
+    <div class="hd"><h3 id="ajTit">Tu panel</h3><button class="close press" data-cerrar="ajustes" aria-label="Cerrar"><i class="ph ph-x"></i></button></div>
+    <section class="aj-grupo" aria-labelledby="ajT1"><h4 id="ajT1">Estilo</h4><div class="aj-ops tres" id="ajTema" role="radiogroup" aria-labelledby="ajT1"></div></section>
+    <section class="aj-grupo" aria-labelledby="ajT2"><h4 id="ajT2">Tarjeta grande</h4><div class="aj-ops tres" id="ajTarjeta" role="radiogroup" aria-labelledby="ajT2"></div></section>
+    <section class="aj-grupo" aria-labelledby="ajT3"><h4 id="ajT3">Agentes que usas</h4><div class="aj-ops dos" id="ajAgentes" role="group" aria-labelledby="ajT3"></div></section>
+    <div class="ed-pie"><span class="nota" id="ajNota">Puedes cambiarlo cuando quieras: mantén pulsado un atajo y toca Personalizar.</span><button class="guardar" id="ajGuardar">Listo</button></div>
+  </div>
+</div>
+<div class="sheet tareas" id="tareas" aria-hidden="true" inert>
+  <div class="modulo box" role="dialog" aria-modal="true" aria-labelledby="taTit">
+    <div class="hd"><h3 id="taTit">Tareas</h3><button class="close press" data-cerrar="tareas" aria-label="Cerrar"><i class="ph ph-x"></i></button></div>
+    <form class="ta-nueva" id="taForm"><input id="taTexto" placeholder="Nueva tarea" aria-label="Nueva tarea" maxlength="120" autocomplete="off"><button class="guardar" type="submit"><i class="ph ph-plus"></i>Añadir</button></form>
+    <div class="ta-lista" id="taLista"></div>
+    <div class="ed-pie"><button id="taLimpiar"><i class="ph ph-broom"></i>Quitar las hechas</button><span class="nota"></span></div>
+  </div>
+</div>
+<p class="aviso" id="aviso" role="status" aria-live="polite"></p>
+<div class="sheet garaje" id="garaje" aria-hidden="true" inert>
+  <div class="modulo box" role="dialog" aria-modal="true" aria-label="Coche y circuito">
+    <div class="hd"><h3>Coche</h3><button class="close press" data-cerrar="garaje" aria-label="Cerrar"><i class="ph ph-x"></i></button></div>
+    <div class="equipos" id="equipos"></div>
+    <h3>Circuito</h3>
+    <div class="circuitos" id="circuitos"></div>
+  </div>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+let token = q.get('t');
+try { if (token) localStorage.setItem('t', token); else token = localStorage.getItem('t'); } catch (e) {}
+const tq = () => 't=' + encodeURIComponent(token || '');
+const api = (p, opt) => fetch(p + (p.indexOf('?') >= 0 ? '&' : '?') + tq(), opt);
+// Los mismos dibujos sirven para el panel y para las copias que usa el cambio de diseño: dentro de en(copia, f), $ busca en la copia.
+let copia = null;
+const $ = (id) => (copia && copia.querySelector('#' + id)) || document.getElementById(id);
+const en = (raiz, f) => { copia = raiz; try { f(); } finally { copia = null; } };
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const movil = matchMedia('(max-width: 600px)'), calma = matchMedia('(prefers-reduced-motion: reduce)');
+const setText = (el, v) => { if (el.textContent !== v) el.textContent = v; };
+
+const dur = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)); if (m < 1) return 'ahora'; if (m < 60) return m + ' min'; return Math.floor(m / 60) + ' h ' + (m % 60 ? m % 60 : ''); };
+const mmss = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + x : m + ':' + x; };
+
+function girar(rodillo, x) {
+  const vieja = rodillo.firstElementChild; if (vieja.textContent === x) return;
+  if (!rodillo.offsetWidth || !rodillo.animate || calma.matches) { vieja.textContent = x; return; }
+  const nueva = document.createElement('b'); nueva.textContent = x; rodillo.append(nueva);
+  const op = { duration: 800, easing: 'cubic-bezier(.4,0,.2,1)' };
+  [vieja, nueva].forEach((e) => e.animate({ transform: ['none', 'translateY(-100%)'] }, op));
+  setTimeout(() => { nueva.getAnimations?.().forEach((a) => a.cancel()); vieja.remove(); }, 800);
+}
+function tick() {
+  const d = new Date();
+  const h = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }), c = $('clock');
+  // Rodillos de cuentakilómetros (salpicadero): en reposo cada uno lleva solo su cifra; al cambiar, la nueva entra por abajo. Los demás diseños usan la hora escrita.
+  const [rod, plana] = c.children;
+  if (!rod.firstChild) rod.innerHTML = [...h].map((x) => (x === ':' ? '<em>:</em>' : '<span class="dr"><b>' + x + '</b></span>')).join('');
+  if (c.dataset.h !== h) { c.dataset.h = h; c.setAttribute('aria-label', h); plana.textContent = h; const t = rod.querySelectorAll('.dr'); [...h.replace(':', '')].forEach((x, i) => girar(t[i], x)); }
+  setText($('date'), d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }));
+}
+setInterval(tick, 1000); tick();
+
+// Aviso sonoro cuando una sesión pasa a "te espera" (Safari solo suena tras el primer toque).
+let audio, prevWaiting = new Set(), prevDone = new Set(), first = true;
+// Safari del iPad crea el audio "suspendido" y lo vuelve a suspender al bloquear la pantalla:
+// cada toque lo reactiva y la primera vez suena un búfer mudo para desbloquearlo.
+document.addEventListener('pointerdown', () => {
+  if (!audio) {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    const b = audio.createBufferSource(); b.buffer = audio.createBuffer(1, 1, 22050); b.connect(audio.destination); b.start(0);
+  }
+  if (audio.state !== 'running') audio.resume();
+});
+// Dos tonos: "espera" sube y suena claro; "terminada" es una sola nota grave y baja, para no sobresaltar.
+const TONOS = { espera: { notas: [660, 880], vol: .18 }, fin: { notas: [523], vol: .07 } };
+function chime(tipo = 'espera') {
+  if (!audio) return;
+  if (audio.state !== 'running') audio.resume();
+  const t = audio.currentTime, { notas, vol } = TONOS[tipo];
+  notas.forEach((f, i) => {
+    const o = audio.createOscillator(), g = audio.createGain(), s = t + i * .14;
+    o.frequency.value = f; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(vol, s + .02); g.gain.exponentialRampToValueAtTime(.001, s + .6);
+    o.connect(g); g.connect(audio.destination); o.start(s); o.stop(s + .7);
+  });
+}
+
+// ---------- Claude Code: una línea por sesión, actualizada en su sitio ----------
+const rows = new Map();
+function renderSesiones(list, now) {
+  const box = $('list'), seen = new Set();
+  list.forEach((x, i) => {
+    seen.add(x.id);
+    let el = rows.get(x.id);
+    if (!el) {
+      el = document.createElement('div');
+      el.innerHTML = '<span class="dot"></span><span class="name"></span><span class="when"></span>';
+      el.className = 's new'; el.tabIndex = 0; el.setAttribute('role', 'button');
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
+      el.addEventListener('animationend', function f(e) { if (e.animationName === 'enter') { el.classList.remove('new'); el.removeEventListener('animationend', f); } });
+      el.addEventListener('click', () => {
+        el.classList.add('out');
+        api('/api/visto?id=' + encodeURIComponent(x.id), { method: 'POST' });
+      });
+      rows.set(x.id, el);
+    }
+    const cls = 's ' + x.estado + (el.classList.contains('new') ? ' new' : '');
+    if (el.className !== cls) el.className = cls;
+    setText(el.querySelector('.name'), x.carpeta);
+    setText(el.querySelector('.when'), x.estado === 'idle' ? '' : (x.estado === 'waiting' ? 'espera ' : '') + dur(now - x.desde));
+    if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
+  });
+  rows.forEach((el, id) => { if (!seen.has(id)) { el.remove(); rows.delete(id); } });
+  const none = box.querySelector('.nothing');
+  if (!list.length && !none) box.insertAdjacentHTML('beforeend', '<div class="nothing">Ninguna sesión abierta</div>');
+  if (list.length && none) none.remove();
+  $('hint').hidden = !list.some((x) => x.estado !== 'working');
+}
+
+// ---------- Música ----------
+let mediaNow = null, clockOffset = 0, mediaKey = '', lockPlay = 0, seeking = false;
+// Color de la carátula: media de los píxeles con algo de saturación; si no hay carátula, un tono sacado del título.
+function tintFrom(img) {
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 24;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0, 24, 24);
+    const d = x.getImageData(0, 0, 24, 24).data;
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]);
+      const w = (mx - mn) / 255 + .05;
+      r += d[i] * w; g += d[i + 1] * w; b += d[i + 2] * w; n += w;
+    }
+    setTint(r / n, g / n, b / n);
+  } catch (e) {}
+}
+function setTint(r, g, b) {
+  // Oscurece para que el texto blanco se lea siempre.
+  const k = Math.min(1, 104 / Math.max(r, g, b, 1));
+  document.documentElement.style.setProperty('--tint', [r, g, b].map((v) => Math.round(v * k)).join(','));
+}
+function tintFromText(s) {
+  let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
+  const f = (n) => { const k = (n + h / 30) % 12; return 255 * (.55 - .45 * Math.max(-1, Math.min(k - 3, 9 - k, 1))); };
+  setTint(f(0), f(8), f(4));
+}
+// La tecla de play se queda hundida mientras suena, como en una radio de teclas.
+function pintarPlay(on) { $('playIcon').className = 'ph-fill ' + (on ? 'ph-pause' : 'ph-play'); $('playBtn').classList.toggle('hundida', !!on); }
+function renderMedia(m) {
+  const keep = mediaNow && Date.now() < lockPlay ? mediaNow.sonando : null;
+  mediaNow = m;
+  if (keep !== null && m.hay) m.sonando = keep;
+  $('np').classList.toggle('empty', !m.hay);
+  pintarPlay(m.hay && m.sonando);
+  if (!m.hay) {
+    setText($('npTitle'), 'Nada sonando'); setText($('npArtist'), 'Pon música en el PC');
+    if (mediaKey) { $('cover').style.backgroundImage = ''; $('cover').innerHTML = '<i class="ph-fill ph-music-notes"></i>'; setTint(40, 70, 90); }
+    mediaKey = ''; return;
+  }
+  setText($('npTitle'), m.titulo || 'Sin título');
+  setText($('npArtist'), [m.artista, m.album].filter(Boolean).join(', '));
+  if (m.clave !== mediaKey) {
+    mediaKey = m.clave;
+    if (m.conCover) {
+      const url = '/api/cover?k=' + encodeURIComponent(m.clave) + '&' + tq();
+      const img = new Image();
+      img.onload = () => { $('cover').innerHTML = ''; $('cover').style.backgroundImage = 'url("' + url + '")'; tintFrom(img); };
+      img.src = url;
+    } else {
+      $('cover').style.backgroundImage = ''; $('cover').innerHTML = '<i class="ph-fill ph-music-notes"></i>';
+      tintFromText(m.titulo || '');
+    }
+  }
+}
+// Circuito del diseño de Monoplaza: una vuelta es la canción entera.
+function pintarVuelta(p) {
+  const c = $('circuito');
+  if (c.dataset.id !== GARAJE.circuito) {
+    const d = trazado(c.dataset.id = GARAJE.circuito);
+    c.innerHTML = '<path d="' + d + '" stroke="#3a3d48" stroke-width="13"/><path d="' + d + '" stroke="#fff" stroke-width="5"/><path class="vuelta" d="' + d + '" stroke="currentColor" stroke-width="5" pathLength="100"/><circle r="9.5" stroke="#fff" stroke-width="3.5"/>';
+  }
+  const v = c.querySelector('.vuelta'), q = v.getPointAtLength(v.getTotalLength() * p), o = c.querySelector('circle');
+  v.style.strokeDasharray = p * 100 + ' 200'; o.setAttribute('cx', q.x); o.setAttribute('cy', q.y);
+  setText($('pistaTxt'), CIRCUITOS[GARAJE.circuito][0]); setText($('equipoTxt'), EQUIPOS[GARAJE.equipo][0]);
+}
+pintarVuelta(0);
+// Metal del salpicadero: el botón lo cambia entre dorado y plateado y se guarda en el iPad.
+function ponerMetal(m) { document.documentElement.dataset.metal = m; $('metal').setAttribute('aria-label', m === 'plata' ? 'Metal plateado. Cambiar a dorado' : 'Metal dorado. Cambiar a plateado'); }
+{ let m = 'oro'; try { if (localStorage.getItem('metal') === 'plata') m = 'plata'; } catch (e) {} ponerMetal(m); }
+$('metal').addEventListener('click', () => { const m = document.documentElement.dataset.metal === 'plata' ? 'oro' : 'plata'; ponerMetal(m); try { localStorage.setItem('metal', m); } catch (e) {} });
+// Garaje: los once coches y los 25 circuitos. La elección se guarda en el iPad.
+$('equipos').innerHTML = Object.entries(EQUIPOS).map(([id, [nombre]]) => '<button data-equipo="' + id + '"><img src="' + fotoCoche(id) + '" alt="" loading="lazy"><span>' + nombre + '</span></button>').join('');
+$('circuitos').innerHTML = Object.entries(CIRCUITOS).sort((a, b) => a[1][0].localeCompare(b[1][0], 'es')).map(([id, [nombre]]) => '<button data-circuito="' + id + '"><svg viewBox="-4 -4 312 198" aria-hidden="true"><path d="' + trazado(id) + '"/></svg><span>' + nombre + '</span></button>').join('');
+function marcarGaraje() { for (const k of ['equipo', 'circuito']) document.querySelectorAll('[data-' + k + ']').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[k] === GARAJE[k]))); }
+marcarGaraje();
+$('garaje').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-equipo], [data-circuito]'); if (!b) return;
+  const k = b.dataset.equipo ? 'equipo' : 'circuito'; GARAJE[k] = b.dataset[k];
+  try { localStorage.setItem(k, GARAJE[k]); } catch (e2) {}
+  vestirEquipo(); marcarGaraje(); pintarVuelta(mediaNow && mediaNow.hay && mediaNow.dur ? curPos() / mediaNow.dur : 0);
+});
+function curPos() {
+  const m = mediaNow;
+  return Math.min(m.dur, m.pos + (m.sonando ? (Date.now() + clockOffset - m.medido) / 1000 : 0));
+}
+function paintPos(pos) {
+  const p = mediaNow && mediaNow.dur ? Math.max(0, Math.min(1, pos / mediaNow.dur)) * 100 : 0;
+  $('npBar').style.width = p + '%'; $('npKnob').style.left = p + '%';
+  pintarVuelta(p / 100);
+  setText($('npPos'), mmss(pos)); setText($('npDur'), mmss(mediaNow ? mediaNow.dur : 0));
+}
+setInterval(() => { if (!seeking && !cambio.ocupado() && mediaNow && mediaNow.hay && mediaNow.dur) paintPos(curPos()); }, 500);
+
+// Posición de la canción: se arrastra la barra o el coche por el circuito. Se ve al momento y se envía al soltar.
+let seekTo = 0;
+function arrastrarPosicion(el, leer) {
+  let x0 = null, mio = false;
+  const hay = () => mediaNow && mediaNow.hay && mediaNow.dur;
+  const mover = (e, empieza) => { seekTo = Math.max(0, Math.min(1, leer(e, empieza))) * mediaNow.dur; paintPos(seekTo); };
+  const empezar = (e) => { x0 = null; mio = seeking = true; el.classList.add('drag'); mover(e, true); };
+  const soltar = () => { mio = seeking = false; el.classList.remove('drag'); };
+  const enviar = () => { if (!mio) return; soltar(); Object.assign(mediaNow, { pos: seekTo, medido: Date.now() + clockOffset }); api('/api/seek?s=' + seekTo.toFixed(1), { method: 'POST' }); };
+  el.addEventListener('pointerdown', (e) => { if (!hay()) return; el.setPointerCapture(e.pointerId); if (movil.matches) x0 = e.clientX; else empezar(e); });
+  el.addEventListener('pointermove', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 6) empezar(e); else if (mio) mover(e); });
+  el.addEventListener('pointerup', (e) => { if (x0 !== null) empezar(e); enviar(); });
+  el.addEventListener('pointercancel', () => { x0 = null; if (movil.matches) { if (mio) soltar(); } else enviar(); });
+}
+arrastrarPosicion($('seek'), (e) => { const r = $('seek').getBoundingClientRect(); return (e.clientX - r.left) / r.width; });
+// En el circuito vale el punto del trazado más cercano al dedo; ya arrastrando, solo los cercanos a donde iba, para no saltar entre dos rectas vecinas.
+{
+  const N = 400; let puntos = [], de = '', iba = 0;
+  arrastrarPosicion($('circuito'), (e, empieza) => {
+    const c = $('circuito'), v = c.querySelector('.vuelta');
+    if (de !== GARAJE.circuito) { de = GARAJE.circuito; const l = v.getTotalLength(); puntos = Array.from({ length: N + 1 }, (_, i) => v.getPointAtLength(l * i / N)); }
+    const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(c.getScreenCTM().inverse());
+    let mejor = iba, dist = Infinity;
+    puntos.forEach((p, i) => { if (!empieza && Math.abs(i - iba) > N * .15) return; const d = Math.hypot(p.x - q.x, p.y - q.y); if (d < dist) { dist = d; mejor = i; } });
+    return (iba = mejor) / N;
+  });
+}
+
+// ---------- Volumen ----------
+// Barra arrastrable genérica: avisa con el valor 0-100 mientras se arrastra, con envíos limitados a uno cada 120 ms.
+// En el móvil espera a que el dedo se mueva en horizontal (o a un toque suelto) para no cambiar nada al deslizar la página.
+// "leer(e, empieza)" cambia cómo se saca el valor del dedo (el mando giratorio); "directo" se salta la espera del móvil.
+function hacerSlider(el, alCambiar, op = {}) {
+  const { leer } = op, espera = () => movil.matches && !op.directo;
+  let activo = false, t = 0, timer, x0 = null;
+  const enviar = (v) => { clearTimeout(timer); const go = () => { t = Date.now(); alCambiar(v, true); }; Date.now() - t > 120 ? go() : (timer = setTimeout(go, 120)); };
+  const porX = (e) => { const r = el.getBoundingClientRect(); return (e.clientX - r.left) / r.width * 100; };
+  const poner = (v) => { v = Math.round(Math.max(0, Math.min(100, v))); alCambiar(v, false); enviar(v); };
+  const desde = (e, empieza) => poner((leer || porX)(e, empieza));
+  el.addEventListener('keydown', (e) => {
+    const paso = { ArrowRight: 2, ArrowUp: 2, ArrowLeft: -2, ArrowDown: -2 }[e.key]; if (!paso) return;
+    e.preventDefault(); el.dataset.t = Date.now(); poner(Number(el.getAttribute('aria-valuenow')) + paso);
+  });
+  el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); if (espera()) x0 = e.clientX; else empezar(e); });
+  const empezar = (e) => { x0 = null; activo = true; el.dataset.drag = '1'; desde(e, true); };
+  el.addEventListener('pointermove', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 6) empezar(e); else if (activo) desde(e); });
+  el.addEventListener('pointerup', (e) => { if (x0 !== null) empezar(e); });
+  ['pointerup', 'pointercancel'].forEach((ev) => el.addEventListener(ev, () => { if (activo) el.dataset.t = Date.now(); activo = false; x0 = null; el.dataset.drag = ''; }));
+}
+const ocupado = (el) => el.dataset.drag === '1' || Date.now() - Number(el.dataset.t || 0) < 1500;
+let dragging = false, sendT = 0, sendTimer, volLocal = 0;
+function paintVol(v, mute) {
+  $('mando').style.setProperty('--v', v); $('mando').style.setProperty('--n', Math.round(v / 100 * 18)); // --n: segmentos encendidos de la barra del Superdeportivo
+  setText($('volNum'), mute ? 'Silencio' : String(v));
+  $('mando').setAttribute('aria-valuenow', v);
+  $('vol').classList.toggle('muted', !!mute); $('muteBtn').classList.toggle('off', !!mute);
+  $('volIcon').className = 'ph-fill ' + (mute || v === 0 ? 'ph-speaker-slash' : v < 40 ? 'ph-speaker-low' : 'ph-speaker-high');
+}
+// Mando giratorio: cuenta lo que gira el dedo, no dónde toca, así un toque nunca da un salto de volumen.
+let giro = 0, angAntes = 0;
+hacerSlider($('mando'), (v, enviar) => { volLocal = v; if (enviar) api('/api/vol?v=' + v, { method: 'POST' }); else paintVol(v, false); }, {
+  get directo() { return !$('mando').classList.contains('barra'); },
+  leer(e, empieza) {
+    const r = $('mando').getBoundingClientRect();
+    if ($('mando').classList.contains('columna')) return (r.bottom - e.clientY) / r.height * 100;
+    if ($('mando').classList.contains('barra')) return (e.clientX - r.left) / r.width * 100;
+    const a = Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI;
+    if (empieza) giro = volLocal; else giro = Math.max(0, Math.min(100, giro + ((a - angAntes + 540) % 360 - 180) / 2.7));
+    angAntes = a; return giro;
+  },
+});
+
+// ---------- Audio: salidas, micrófono y volumen por app ----------
+const corto = (n) => { const m = /^(?:Altavoces|Auriculares|Speakers|Headphones|Cascos|Micrófono|Microphone)\s*\((.+)\)$/i.exec(n); return m ? m[1] : n.replace(/\s*\(.*\)$/, ''); };
+const iconoSalida = (n) => /auricular|headphone|headset|cascos|soundcore|q20|airpods|buds/i.test(n) ? 'ph-headphones' : /nvidia|hdmi|displayport|monitor/i.test(n) ? 'ph-monitor' : 'ph-speaker-hifi';
+let audioNow = { salidas: [], entradas: [], apps: [] }, outsKey = '', appsKey = '';
+function renderAudio(a) {
+  audioNow = a;
+  const mb = $('micBtn');
+  mb.hidden = !a.mic;
+  mb.classList.toggle('off', !!a.micMute);
+  mb.firstElementChild.className = 'ph-fill ' + (a.micMute ? 'ph-microphone-slash' : 'ph-microphone');
+  mb.setAttribute('aria-label', a.micMute ? 'Activar micrófono' : 'Silenciar micrófono');
+  if (!$('sheet').classList.contains('on')) return;
+  const ok = JSON.stringify([a.salidas, a.entradas]);
+  if (ok !== outsKey) {
+    outsKey = ok;
+    const boton = (o, icono) => '<button class="out tecla' + (o.actual ? ' clara hundida' : '') + '" aria-pressed="' + !!o.actual + '" data-au="salida" data-id="' + esc(o.id) + '"><i class="ph-fill ' + icono + '"></i><span>' + esc(corto(o.nombre)) + '</span></button>';
+    $('outs').innerHTML = a.salidas.map((o) => boton(o, iconoSalida(o.nombre))).join('');
+    $('ins').innerHTML = (a.entradas || []).map((o) => boton(o, /auricular|headset|cascos|airpods|buds/i.test(o.nombre) ? 'ph-headset' : 'ph-microphone')).join('') || '<div class="empty">No hay micrófonos conectados.</div>';
+  }
+  const ak = a.apps.map((x) => x.id).join('|');
+  if (ak !== appsKey) {
+    appsKey = ak;
+    $('apps').innerHTML = a.apps.length ? a.apps.map((x) => '<div class="ap" data-id="' + esc(x.id) + '"><span class="ic">' +
+      (x.icono ? '<img src="/api/appicon?id=' + encodeURIComponent(x.id) + '&' + tq() + '" alt="">' : '<i class="ph-fill ' + (x.id === 'sistema' ? 'ph-bell' : 'ph-app-window') + '"></i>') +
+      '</span><span class="nm">' + esc(x.nombre) + '</span><div class="slider" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-label="Volumen de ' + esc(x.nombre) + '"><div class="fill"></div><span class="num"></span></div>' +
+      '<button class="mu press" data-au="appmute" aria-label="Silenciar ' + esc(x.nombre) + '"><i class="ph-fill"></i></button></div>').join('')
+      : '<div class="empty">Ninguna app está sonando ahora.</div>';
+    document.querySelectorAll('#apps .ap').forEach((row) => {
+      hacerSlider(row.querySelector('.slider'), (v, enviar) => {
+        const x = audioNow.apps.find((y) => y.id === row.dataset.id); if (!x) return;
+        x.vol = v; x.mute = false; pintarApp(row, x);
+        if (enviar) api('/api/app?id=' + encodeURIComponent(x.id) + '&v=' + v + '&m=0', { method: 'POST' });
+      });
+    });
+  }
+  document.querySelectorAll('#apps .ap').forEach((row) => {
+    const x = a.apps.find((y) => y.id === row.dataset.id);
+    if (x && !ocupado(row.querySelector('.slider'))) pintarApp(row, x);
+  });
+}
+function pintarApp(row, x) {
+  row.classList.toggle('muted', !!x.mute);
+  row.querySelector('.fill').style.width = x.vol + '%'; row.querySelector('.slider').setAttribute('aria-valuenow', x.vol);
+  setText(row.querySelector('.num'), x.mute ? 'Silencio' : String(x.vol));
+  row.querySelector('.mu i').className = 'ph-fill ' + (x.mute || x.vol === 0 ? 'ph-speaker-slash' : 'ph-speaker-high');
+}
+// Hojas (audio y garaje): abrir, cerrar tocando fuera o con Escape, y devolver el foco a donde estaba.
+const HOJAS = ['sheet', 'garaje', 'editor', 'ajustes', 'tareas'];
+let focoAntes = null;
+const abierta = (id) => $(id).classList.contains('on');
+function hoja(id, on) {
+  if (on === abierta(id)) return;
+  $(id).classList.toggle('on', on); $(id).setAttribute('aria-hidden', String(!on)); $(id).inert = !on;
+  if (on) focoAntes = document.activeElement; else if (focoAntes && focoAntes.isConnected) focoAntes.focus({ preventScroll: true });
+}
+const cerrarHojas = () => { const h = HOJAS.filter(abierta); h.forEach((id) => hoja(id, false)); return h.length > 0; };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarHojas(); });
+function abrirAudio(on) {
+  hoja('sheet', on);
+  if (on) { outsKey = appsKey = ''; renderAudio(audioNow); }
+}
+HOJAS.forEach((id) => $(id).addEventListener('pointerup', (e) => { if (e.target.id === id) hoja(id, false); }));
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-au]'); if (!b) return;
+  const k = b.dataset.au;
+  if (k === 'abrir') abrirAudio(true);
+  else if (k === 'cerrar') abrirAudio(false);
+  else if (k === 'mic') { audioNow.micMute = !audioNow.micMute; renderAudio(audioNow); api('/api/mic', { method: 'POST' }); }
+  else if (k === 'salida') {
+    [audioNow.salidas, audioNow.entradas || []].filter((l) => l.some((o) => o.id === b.dataset.id)).forEach((l) => l.forEach((o) => (o.actual = o.id === b.dataset.id))); outsKey = ''; renderAudio(audioNow);
+    api('/api/salida?id=' + encodeURIComponent(b.dataset.id), { method: 'POST' });
+  } else if (k === 'appmute') {
+    const row = b.closest('.ap'); const x = audioNow.apps.find((y) => y.id === row.dataset.id); if (!x) return;
+    x.mute = !x.mute; pintarApp(row, x); row.querySelector('.slider').dataset.t = Date.now();
+    api('/api/app?id=' + encodeURIComponent(x.id) + '&m=' + (x.mute ? 1 : 0), { method: 'POST' });
+  }
+});
+
+// ---------- Atajos ----------
+let tilesKey = '';
+function renderTiles(atajos) {
+  const key = JSON.stringify(atajos);
+  if (key === tilesKey) return;
+  tilesKey = key;
+  const tile = (a) => '<button class="tile tecla' + (a.vivo ? ' vivo-' + esc(a.vivo) : '') + '" ' + 'data-a="' + esc(a.id) + '"' + ' aria-label="' + esc(a.nombre) + '">' +
+    (a.imagen ? '<span class="cara"><img src="' + esc(a.imagen) + '" alt=""' + (a.zoom ? ' style="transform:scale(' + Number(a.zoom) + ')"' : '') + '></span>'
+      : '<i class="ph ph-' + esc(a.icono) + '"' + (a.color ? ' style="color:' + esc(a.color) + '"' : '') + '></i>') +
+    (a.insignia ? '<span class="badge"><i class="ph-fill ph-' + esc(a.insignia) + '"></i></span>' : '') +
+    (a.vivo ? '<span class="piloto ' + esc(a.vivo) + '"></span>' : '') + '</button>';
+  const paginas = [...new Set(atajos.map((a) => a.pagina || 1))].sort();
+  // Al redibujar (p. ej. cambia el estado de un atajo) se queda en la misma página.
+  const antes = $('pager') ? $('pager').scrollLeft : 0;
+  $('tiles').innerHTML = '<div class="pager" id="pager">' + paginas.map((p) => '<div class="page">' + atajos.filter((a) => (a.pagina || 1) === p).map(tile).join('') + '</div>').join('') + '</div>' +
+    (paginas.length > 1 ? '<div class="dots" id="dots">' + paginas.map((_, i) => '<i' + (i ? '' : ' class="on"') + '></i>').join('') + '</div>' : '');
+  const pager = $('pager');
+  if (antes) {
+    pager.scrollLeft = antes;
+    const i = Math.round(antes / pager.clientWidth);
+    document.querySelectorAll('#dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+  }
+  pager.addEventListener('scroll', () => {
+    const i = Math.round(pager.scrollLeft / pager.clientWidth);
+    document.querySelectorAll('#dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+  }, { passive: true });
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-hoja], [data-cerrar]'); if (!b) return;
+  if (b.dataset.hoja) hoja(b.dataset.hoja, true);
+  else hoja(b.dataset.cerrar, false);
+});
+
+// ---------- PC ----------
+const medidor = {}; // lo último que se pintó en cada medidor, para volver a pintarlo al cambiar de diseño
+function gauge(id, v, pie, n, temp, nTemp) {
+  medidor[id] = [v, pie, n, temp, nTemp];
+  pintarMedidor($(id), RELOJES[id], v, n, temp, nTemp); setText($(id).querySelector('.pie'), pie || '\u00a0');
+}
+const lvl = (v, a, b) => (v == null ? 0 : v >= b ? 2 : v >= a ? 1 : 0);
+const rate = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB/s' : Math.round(b / 1024) + ' KB/s');
+function renderPC(pc) {
+  const g = pc.gpu, ct = pc.cpuTemp, ping = pc.ping;
+  gauge('gCpu', pc.cpu, ct ? (ct.max != null ? 'Núcleo más caliente ' + Math.round(ct.max) + '\u00a0°C' : '') : 'Abre LibreHardwareMonitor', lvl(pc.cpu, 75, 92), ct ? ct.temp : null, ct ? lvl(ct.temp, 75, 88) : 0);
+  if (g) gauge('gGpu', g.uso, [g.mhz ? g.mhz + ' MHz' : '', g.w != null ? Math.round(g.w) + ' W' : '', g.fan != null ? 'ventilador ' + g.fan + ' %' : ''].filter(Boolean).join(', '), lvl(g.uso, 80, 97), g.temp, lvl(g.temp, 72, 83));
+  else gauge('gGpu', null, 'Sin datos de la GPU', 0, null, 0);
+  gauge('gRam', pc.ram, 'de ' + pc.ramTotal + ' GB', lvl(pc.ram, 80, 92));
+  gauge('gNet', ping, '↓ ' + rate(pc.net ? pc.net.down : 0) + '  ↑ ' + rate(pc.net ? pc.net.up : 0), ping == null ? 2 : lvl(ping, 60, 120));
+  $('luces').querySelectorAll('i').forEach((x, i) => x.classList.toggle('on', i < Math.round(pc.cpu / 100 * 12)));
+  const hh = Math.floor(pc.uptime / 3600);
+  setText($('up'), 'Encendido ' + (hh >= 24 ? Math.floor(hh / 24) + ' d ' + (hh % 24) + ' h' : hh + ' h ' + Math.floor(pc.uptime % 3600 / 60) + ' min'));
+}
+
+// Tocar un medidor o un proyecto enseña lo que en ese diseño no cabe: vatios, ventilador, subida y bajada, cifras completas.
+const detalle = document.createElement('div'); detalle.className = 'detalle-pc'; detalle.setAttribute('role', 'status'); document.body.append(detalle);
+let detalleT;
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('.app.escena:not([data-d="salpicadero"]) :is(.esf, .limite)');
+  if (!t || (t.matches('.limite') && $('plan').dataset.modo !== 'tiempo')) return;
+  detalle.textContent = t.matches('.limite') ? [...$('limites').children].map((p) => p.querySelector('.pn').firstChild.textContent + ': ' + p.querySelector('.kpi').textContent.trim()).join('\n') : Object.keys(RELOJES).filter((id) => medidor[id] && medidor[id][1]).map((id) => RELOJES[id].nombre.replace('PING', 'Red') + ': ' + medidor[id][1]).join('\n');
+  detalle.classList.add('on'); clearTimeout(detalleT); detalleT = setTimeout(() => detalle.classList.remove('on'), 4500);
+});
+
+// ---------- Tiempo de Claude ----------
+// Horas que Claude ha pasado trabajando, hoy y desde el lunes (server.js, tiempo()). Las sesiones en paralelo suman.
+let planKey = '', needleAngle = 0;
+// Duración en palabras: "3 h 20 min", "45 min".
+function horas(ms) { const m = Math.round(ms / 60000), h = Math.floor(m / 60); return h ? h + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '') : m + ' min'; }
+const sesiones = (n) => n + (n === 1 ? ' sesión' : ' sesiones');
+function renderPlan(t, d = app0.dataset.d) {
+  const key = JSON.stringify([d, t]);
+  if (key === planKey) return;
+  planKey = key;
+  t = t || { hoy: 0, semana: 0, sesionesHoy: 0, sesionesSemana: 0, ahora: 0 };
+  setText($('pCuenta'), String(t.ahora));
+  const h = t.hoy / 3600e3, svg = $('marcador'), from = needleAngle;
+  svg.innerHTML = dibujarMarcador(d, h);
+  svg.classList.toggle('off', !t.hoy);
+  // La esfera es un reloj de 12 horas: la aguja marca las horas de hoy.
+  const target = (h % 12) * 30;
+  needleAngle += ((((target - needleAngle) % 360) + 540) % 360) - 180;
+  const nd = $('needle');
+  nd.style.transition = 'none'; nd.style.transform = 'rotate(' + from + 'deg)';
+  requestAnimationFrame(() => requestAnimationFrame(() => { nd.style.transition = ''; nd.style.transform = 'rotate(' + needleAngle + 'deg)'; }));
+  $('reinicio').innerHTML = t.hoy ? '<b>' + horas(t.hoy) + '</b> hoy' : 'Aún nada hoy';
+  const fila = (nombre, ms, n) => '<div class="limite"><span class="pn">' + nombre + '</span><span class="h">' + horas(ms) + '</span><span class="kpi">' + sesiones(n) + '</span></div>';
+  const filas = fila('Hoy', t.hoy, t.sesionesHoy) + fila('Semana', t.semana, t.sesionesSemana);
+  if ($('limites').dataset.h !== filas) { $('limites').innerHTML = filas; $('limites').dataset.h = filas; } // sin rehacer lo que no cambia
+  // Barras de la semana, de lunes a domingo: cada una mide lo trabajado ese día; la escala llega al menos a 4 horas.
+  const dias = t.dias || [0, 0, 0, 0, 0, 0, 0], hoyN = (new Date().getDay() + 6) % 7, tope = Math.max(4 * 3600e3, ...dias);
+  const barras = dias.map((ms, k) => '<i class="' + (k === hoyN ? 'hoy' : k > hoyN ? 'falta' : '') + '" style="--h:' + (ms / tope).toFixed(3) + '"><b><em>' + (ms ? horas(ms) : '') + '</em></b><span>' + 'LMXJVSD'[k] + '</span></i>').join('');
+  if ($('semana').dataset.h !== barras) { $('semana').innerHTML = barras; $('semana').dataset.h = barras; }
+}
+
+
+// ---------- Tarjeta grande: tiempo de los agentes, lista de tareas o cronómetro (se elige en Personalizar) ----------
+const MODOS = {
+  tiempo: ['ph-timer', 'Tiempo'], tareas: ['ph-check-square', 'Tareas'], crono: ['ph-hourglass-medium', 'Cronómetro'],
+};
+let modoPlan = 'tiempo';
+function renderTarjeta(s, d = app0.dataset.d) {
+  const p = s.panel || {}, modo = MODOS[p.tarjeta] ? p.tarjeta : 'tiempo';
+  if (modo !== modoPlan) planKey = '';
+  modoPlan = modo;
+  $('plan').dataset.modo = modo;
+  $('pIcono').className = 'ph-fill ' + MODOS[modo][0]; setText($('pNombre'), MODOS[modo][1]);
+  if (modo === 'tiempo') {
+    if ($('pEm').dataset.m !== 'tiempo') { $('pEm').innerHTML = 'Ahora <b id="pCuenta">-</b>'; $('pEm').dataset.m = 'tiempo'; $('pEm').title = 'Sesiones trabajando ahora'; $('pEm').removeAttribute('role'); $('pEm').removeAttribute('tabindex'); }
+    return renderPlan(s.tiempo, d);
+  }
+  if (modo === 'tareas') return renderTareas(p.tareas || [], d);
+  renderCrono(p.crono || { inicio: null, acumulado: 0 }, d);
+}
+// Botón de la cabecera de la tarjeta (Añadir, Empezar...): un em que hace de botón, para no tocar el estilo de cada diseño.
+function botonEm(m, html, titulo) {
+  const em = $('pEm');
+  if (em.dataset.m === m && em.innerHTML === html) return;
+  em.innerHTML = html; em.dataset.m = m; em.title = titulo; em.setAttribute('aria-label', titulo); em.setAttribute('role', 'button'); em.tabIndex = 0;
+}
+// En los diseños que tienen hueco para las barras de la semana, ese hueco enseña la cifra grande de la tarjeta.
+function pintarGrande(cifra, pie) { const h = '<strong class="grande">' + esc(cifra) + '</strong><span class="pie-grande">' + esc(pie) + '</span>'; if ($('semana').dataset.h !== h) { $('semana').innerHTML = h; $('semana').dataset.h = h; } }
+function pintarFilas(filas) { if ($('limites').dataset.h !== filas) { $('limites').innerHTML = filas; $('limites').dataset.h = filas; } }
+
+// Lista de tareas: la esfera marca cuántas van hechas; en la tarjeta caben las cuatro primeras pendientes.
+let tareasYa = [];
+function renderTareas(lista, d) {
+  tareasYa = lista;
+  const hechas = lista.filter((t) => t.hecha).length, total = lista.length;
+  const key = JSON.stringify(['tareas', d, lista]);
+  botonEm('tareas', '<i class="ph ph-plus"></i> Añadir', 'Añadir o editar tareas');
+  if (key === planKey) return;
+  planKey = key;
+  const svg = $('marcador'), frac = total ? hechas / total : 0;
+  svg.innerHTML = dibujarMarcador(d, frac * 12, total ? hechas + '/' + total : '0');
+  svg.classList.toggle('off', !total); svg.setAttribute('aria-label', total ? hechas + ' de ' + total + ' tareas hechas' : 'Sin tareas');
+  needleAngle = frac * 360; $('needle').style.transform = 'rotate(' + needleAngle + 'deg)';
+  const pend = total - hechas;
+  $('reinicio').innerHTML = !total ? 'Sin tareas' : pend ? '<b>' + pend + '</b> por hacer' : '<b>Todo</b> hecho';
+  pintarGrande(total ? hechas + '/' + total : '0', total ? (pend ? 'hechas' : 'todo hecho') : 'sin tareas');
+  const orden = lista.filter((t) => !t.hecha).concat(lista.filter((t) => t.hecha)).slice(0, 4);
+  pintarFilas(orden.length ? orden.map((t) => '<div class="limite tarea' + (t.hecha ? ' hecha' : '') + '" data-tarea="' + esc(t.id) + '" role="checkbox" aria-checked="' + t.hecha + '" tabindex="0"><span class="pn">' + esc(t.texto) + '</span><span class="h"><i class="ph' + (t.hecha ? '-fill ph-check-square' : ' ph-square') + '"></i></span></div>').join('')
+    : '<div class="limite vacia" data-tarea="nueva" role="button" tabindex="0"><span class="pn">Añade tu primera tarea</span><span class="h"><i class="ph ph-plus"></i></span></div>');
+}
+
+// Cronómetro: la aguja es el segundero y el arco llena la hora. Se guarda en el PC, así que sigue contando con la pantalla apagada.
+let cronoYa = { inicio: null, acumulado: 0 }, cronoTic = null;
+const cronoMs = (k = cronoYa) => k.acumulado + (k.inicio ? Date.now() + clockOffset - k.inicio : 0);
+function reloj3(ms) { const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, x = t % 60, dd = (n) => String(n).padStart(2, '0'); return (h ? h + ':' + dd(m) : m) + ':' + dd(x); }
+function renderCrono(k, d) {
+  cronoYa = k;
+  const va = !!k.inicio, ms = cronoMs(k);
+  botonEm('crono', va ? '<i class="ph-fill ph-pause"></i> Pausar' : '<i class="ph-fill ph-play"></i> ' + (ms ? 'Seguir' : 'Empezar'), va ? 'Pausar el cronómetro' : 'Poner en marcha el cronómetro');
+  const min = Math.floor(ms / 60000), key = JSON.stringify(['crono', d, va, min]);
+  if (key !== planKey) {
+    planKey = key;
+    $('marcador').innerHTML = dibujarMarcador(d, Math.min(12, (min % 60) / 5 || (min ? 12 : 0)), min >= 60 ? Math.floor(min / 60) + ' h' : min + ' min');
+    $('marcador').classList.toggle('off', !ms); $('marcador').setAttribute('aria-label', 'Cronómetro');
+    pintarFilas('<div class="limite reloj" data-crono="t"><span class="pn">' + (va ? 'En marcha' : ms ? 'En pausa' : 'Listo') + '</span><span class="h">' + reloj3(ms) + '</span></div>' +
+      '<div class="limite" data-crono="marcha" role="button" tabindex="0"><span class="pn">' + (va ? 'Pausar' : ms ? 'Seguir' : 'Empezar') + '</span><span class="h"><i class="ph-fill ph-' + (va ? 'pause' : 'play') + '"></i></span></div>' +
+      '<div class="limite" data-crono="cero" role="button" tabindex="0"' + (ms ? '' : ' aria-disabled="true"') + '><span class="pn">Poner a cero</span><span class="h"><i class="ph ph-arrow-counter-clockwise"></i></span></div>');
+  }
+  ticCrono();
+  clearInterval(cronoTic); cronoTic = va ? setInterval(ticCrono, 250) : null;
+}
+function ticCrono() {
+  if (modoPlan !== 'crono') { clearInterval(cronoTic); cronoTic = null; return; }
+  const ms = cronoMs();
+  needleAngle = (ms / 1000 % 60) * 6; const nd = app0.querySelector('#needle'); if (nd) { nd.style.transition = 'none'; nd.style.transform = 'rotate(' + needleAngle + 'deg)'; }
+  const h = '<b>' + reloj3(ms) + '</b> ' + (cronoYa.inicio ? 'en marcha' : ms ? 'en pausa' : 'listo');
+  const r = app0.querySelector('#reinicio'); if (r && r.innerHTML !== h) r.innerHTML = h;
+  const f = app0.querySelector('#limites [data-crono=t] .h'); if (f) setText(f, reloj3(ms));
+  pintarGrande(reloj3(ms), cronoYa.inicio ? 'en marcha' : ms ? 'en pausa' : 'listo');
+  if (cronoYa.inicio && Math.floor(ms / 60000) !== JSON.parse(planKey || '[0,0,0,-1]')[3]) renderCrono(cronoYa, app0.dataset.d);
+}
+async function guardarPanel(x) {
+  try {
+    const r = await api('/api/panel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(x) });
+    const j = await r.json(); if (!r.ok) { avisar(j.error || 'No se ha podido guardar'); return null; }
+    if (ultimo) { ultimo.panel = j; renderTarjeta(ultimo); }
+    return j;
+  } catch (e) { avisar('El PC no responde'); return null; }
+}
+function cronoAccion(acc) {
+  const ahora = Date.now() + clockOffset, k = cronoYa;
+  if (acc === 'cero') return guardarPanel({ crono: { inicio: null, acumulado: 0 } });
+  guardarPanel({ crono: k.inicio ? { inicio: null, acumulado: k.acumulado + ahora - k.inicio } : { inicio: ahora, acumulado: k.acumulado } });
+}
+function tareaAlternar(id) { guardarPanel({ tareas: tareasYa.map((t) => (t.id === id ? { ...t, hecha: !t.hecha } : t)) }); }
+function accionTarjeta(e) {
+  const t = e.target.closest('#plan [data-tarea], #plan [data-crono], #plan #pEm[role=button], #plan #marcador');
+  if (!t || !app0.contains(t)) return false;
+  if (t.id === 'pEm') { if (modoPlan === 'tareas') abrirTareas(); else if (modoPlan === 'crono') cronoAccion('marcha'); return true; }
+  if (t.id === 'marcador') { if (modoPlan !== 'crono') return false; cronoAccion('marcha'); return true; }
+  if (t.dataset.crono === 't') return true;
+  if (t.dataset.crono) { if (t.getAttribute('aria-disabled') !== 'true') cronoAccion(t.dataset.crono); return true; }
+  if (t.dataset.tarea === 'nueva') abrirTareas(); else tareaAlternar(t.dataset.tarea);
+  return true;
+}
+document.addEventListener('click', (e) => { if (accionTarjeta(e)) e.stopPropagation(); });
+document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && accionTarjeta(e)) e.preventDefault(); });
+
+// Hoja de tareas: añadir, marcar, cambiar el texto y quitar. Cada cambio se guarda en el PC al momento.
+function abrirTareas() { pintarHojaTareas(); hoja('tareas', true); setTimeout(() => $('taTexto').focus(), 60); }
+function pintarHojaTareas() {
+  $('taLista').innerHTML = tareasYa.length ? tareasYa.map((t, i) => '<div class="ta-fila' + (t.hecha ? ' hecha' : '') + '"><button class="ta-check" data-ta="check" data-i="' + i + '" role="checkbox" aria-checked="' + t.hecha + '" aria-label="Hecha: ' + esc(t.texto) + '"><i class="ph' + (t.hecha ? '-fill ph-check-square' : ' ph-square') + '"></i></button><input value="' + esc(t.texto) + '" data-ta="texto" data-i="' + i + '" maxlength="120" aria-label="Texto de la tarea"><button data-ta="quita" data-i="' + i + '" aria-label="Quitar ' + esc(t.texto) + '"><i class="ph ph-trash"></i></button></div>').join('')
+    : '<p class="ta-vacia">Aún no hay tareas. Escribe la primera arriba.</p>';
+}
+async function cambiarTareas(lista) { const j = await guardarPanel({ tareas: lista }); if (j) { tareasYa = j.tareas; pintarHojaTareas(); } }
+$('taForm').addEventListener('submit', (e) => {
+  e.preventDefault(); const v = $('taTexto').value.trim(); if (!v) return;
+  $('taTexto').value = ''; cambiarTareas(tareasYa.concat({ id: Date.now().toString(36), texto: v, hecha: false }));
+});
+$('taLista').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-ta]'); if (!b) return; const i = +b.dataset.i;
+  if (b.dataset.ta === 'check') cambiarTareas(tareasYa.map((t, k) => (k === i ? { ...t, hecha: !t.hecha } : t)));
+  else cambiarTareas(tareasYa.filter((_, k) => k !== i));
+});
+$('taLista').addEventListener('change', (e) => { const x = e.target.closest('input[data-ta]'); if (!x) return; const v = x.value.trim(), i = +x.dataset.i; cambiarTareas(v ? tareasYa.map((t, k) => (k === i ? { ...t, texto: v } : t)) : tareasYa.filter((_, k) => k !== i)); });
+$('taLimpiar').addEventListener('click', () => cambiarTareas(tareasYa.filter((t) => !t.hecha)));
+
+// ---------- Personalizar: estilo, tarjeta grande y agentes ----------
+const AGENTES = { claude: ['Claude Code', 'ph-terminal-window'], codex: ['Codex', 'ph-code'] };
+const TARJETAS = { tiempo: ['Tiempo de tus agentes', 'Horas trabajando, hoy y en la semana'], tareas: ['Lista de tareas', 'Lo que tienes pendiente, a mano'], crono: ['Cronómetro', 'Para medir lo que estás haciendo'] };
+let ajustes = null;
+function pintarAgentes(p) {
+  if (!p) return;
+  const nombre = p.agentes.length > 1 ? 'Agentes' : AGENTES[p.agentes[0]] ? AGENTES[p.agentes[0]][0] : 'Claude Code';
+  const h2 = app0.querySelector('.cl-top'), t = h2 && [...h2.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+  if (t && t.textContent !== nombre) t.textContent = nombre;
+  // Primera vez: se pide elegir antes de nada.
+  // Se espera un momento a que el panel termine de montarse (diseños vecinos, letras) antes de abrir la hoja.
+  if (!p.tema && !ajustes && !abierta('ajustes') && !pintarAgentes.espera) pintarAgentes.espera = setTimeout(() => { if (!ajustes && !(ultimo && ultimo.panel.tema)) abrirAjustes(); }, 1200);
+  // Lo elegido cambia el fondo y los diseños que se montan: si otra pantalla lo cambió, esta se pone igual y recarga.
+  if (p.tema) guardarPref(p);
+}
+function guardarPref(p) {
+  const nueva = JSON.stringify({ tema: p.tema, tarjeta: p.tarjeta, agentes: p.agentes });
+  let vieja; try { vieja = localStorage.getItem('panelPref'); localStorage.setItem('panelPref', nueva); } catch (e) { return; }
+  if (vieja !== nueva) location.reload();
+}
+function abrirAjustes(p = ultimo && ultimo.panel) {
+  if (!p) return;
+  ajustes = { tema: p.tema, tarjeta: p.tarjeta, agentes: p.agentes.slice() };
+  pintarAjustes(); hoja('ajustes', true);
+}
+function pintarAjustes() {
+  const op = (grupo, val, on, tipo, cabeza, cuerpo) => '<button class="aj-op' + (on ? ' on' : '') + '" data-aj="' + grupo + '" data-v="' + val + '" role="' + tipo + '" aria-checked="' + on + '">' + cabeza + cuerpo + '</button>';
+  $('ajTema').innerHTML = Object.entries(TEMAS).map(([k, [nombre, ds]]) => op('tema', k, ajustes.tema === k, 'radio',
+    '<span class="aj-tiras">' + ds.map((d) => '<i style="background:' + TODOS.find((x) => x[0] === d)[2] + '"></i>').join('') + '</span><b>' + nombre + '</b>',
+    '<small>' + ds.map((d) => TODOS.find((x) => x[0] === d)[1]).join(', ') + '</small>')).join('');
+  $('ajTarjeta').innerHTML = Object.entries(TARJETAS).map(([k, [nombre, txt]]) => op('tarjeta', k, ajustes.tarjeta === k, 'radio', '<i class="ph ' + MODOS[k][0] + ' aj-ico"></i><b>' + nombre + '</b>', '<small>' + txt + '</small>')).join('');
+  $('ajAgentes').innerHTML = Object.entries(AGENTES).map(([k, [nombre, ico]]) => op('agentes', k, ajustes.agentes.includes(k), 'checkbox', '<i class="ph ' + ico + ' aj-ico"></i><b>' + nombre + '</b>', '<small>' + (ajustes.agentes.includes(k) ? 'Conectado al guardar' : 'Sin conectar') + '</small>')).join('');
+  $('ajGuardar').disabled = !ajustes.tema || !ajustes.agentes.length;
+  $('ajNota').textContent = !ajustes.tema ? 'Elige un estilo para empezar.' : ajustes.agentes.includes('codex') ? 'Codex pide aprobar los hooks nuevos: ábrelo y apruébalos en /hooks.' : 'Puedes cambiarlo cuando quieras: mantén pulsado un atajo y toca Personalizar.';
+}
+$('ajustes').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-aj]'); if (!b) return;
+  const g = b.dataset.aj, v = b.dataset.v;
+  if (g === 'agentes') { const i = ajustes.agentes.indexOf(v); if (i >= 0) { if (ajustes.agentes.length > 1) ajustes.agentes.splice(i, 1); } else ajustes.agentes.push(v); }
+  else ajustes[g] = v;
+  pintarAjustes();
+});
+$('ajGuardar').addEventListener('click', async () => {
+  const j = await guardarPanel(ajustes); if (!j) return;
+  ajustes = null; hoja('ajustes', false);
+  guardarPref(j);
+});
+
+// ---------- Diseños ----------
+const app0 = $('app');
+let ultimo = null;
+function pintarRadio(s) {
+  const w = s.sesiones.find((x) => x.estado === 'waiting'), t = w && dur(s.ahora - w.desde);
+  const h = '<small>Radio de equipo</small>' + (w ? '<b>' + esc(w.carpeta) + '</b><p>' + (t === 'ahora' ? 'Acabo de entrar en boxes, te espero.' : 'Te espero en boxes, llevo ' + t.trim() + ' parado.') + '</p>' : '<b>Sin mensajes</b><p>Nadie te espera en boxes.</p>');
+  if ($('radio').dataset.h !== h) $('radio').innerHTML = $('radio').dataset.h = h;
+}
+// Al cambiar de diseño se redibuja lo que no es solo CSS: medidores, brújula y el tipo de mando de volumen.
+const cambio = crearCambio({
+  app: app0, fondo: $('fondo'), hojas: [$('sheet'), $('garaje'), $('editor'), $('ajustes'), $('tareas')],
+  alCambiar: (d, suelto, raiz) => en(raiz, () => {
+    $('mando').classList.toggle('barra', d !== 'salpicadero' && d !== 'habitacion'); $('mando').classList.toggle('columna', d === 'superdeportivo' && !suelto);
+    Object.keys(RELOJES).forEach((id) => { dibujarMedidor(d, $(id), suelto); gauge(id, ...(medidor[id] || [null, '', 0, null, 0])); });
+    planKey = ''; if (ultimo) renderTarjeta(ultimo, d);
+  }),
+  alDia: (raiz) => en(raiz, () => {
+    const cifras = $('clock').dataset.h.replace(':', ''); raiz.querySelectorAll('.dr').forEach((r, i) => { if (r.textContent !== cifras[i]) r.innerHTML = '<b>' + cifras[i] + '</b>'; }); // por si se copió a medio girar
+    if (!ultimo) return;
+    renderPC(ultimo.pc); pintarRadio(ultimo); if (mediaNow && mediaNow.hay && mediaNow.dur) paintPos(curPos());
+    const horas = app0.querySelectorAll('.when'); raiz.querySelectorAll('.when').forEach((x, i) => { if (horas[i]) setText(x, horas[i].textContent); });
+  }),
+});
+function render(s) {
+  ultimo = s;
+  clockOffset = s.ahora - Date.now();
+  const w = s.sesiones.filter((x) => x.estado === 'waiting');
+  document.body.classList.toggle('alert', w.length > 0);
+  setText($('sumTxt'), w.length ? w.length + ' te ' + (w.length > 1 ? 'esperan' : 'espera') : '');
+  const ids = new Set(w.map((x) => x.id));
+  const hechas = new Set(s.sesiones.filter((x) => x.estado === 'done').map((x) => x.id));
+  if (!first && [...ids].some((id) => !prevWaiting.has(id))) chime('espera');
+  else if (!first && [...hechas].some((id) => !prevDone.has(id))) chime('fin');
+  prevWaiting = ids; prevDone = hechas; first = false;
+  renderSesiones(s.sesiones, s.ahora);
+  renderPC(s.pc);
+  if (!seeking) renderMedia(s.media || { hay: false });
+  if (s.audio) renderAudio(s.audio);
+  if (!ocupado($('mando')) && s.vol) { volLocal = s.vol.vol; paintVol(s.vol.vol, s.vol.mute); }
+  renderTiles(s.atajos);
+  renderTarjeta(s); pintarRadio(s); pintarAgentes(s.panel);
+  // Lo que, si cambia, obliga a rehacer las copias; las cifras y los tiempos se les ponen al día sin rehacerlas.
+  cambio.refrescar(JSON.stringify([GARAJE, mediaKey, $('cover').style.backgroundImage, $('playBtn').className, s.sesiones.map((x) => [x.id, x.estado, x.carpeta]), $('volNum').textContent, $('micBtn').outerHTML, tilesKey, planKey, $('pNombre').textContent, s.plan && s.plan.pendientes, $('clock').dataset.h, $('bell').outerHTML]));
+}
+
+// ---------- App de Android: la ventana nativa expone PanelApp (android/, clase Puente) ----------
+const app = window.PanelApp;
+let fallos = 0;
+function pintarAvisos() {
+  if (!app) return;
+  const on = app.avisos(), b = $('bell');
+  b.hidden = false; b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', String(on));
+  b.setAttribute('aria-label', on ? 'Quitar los avisos de sesiones que esperan' : 'Avisarme cuando una sesión espere');
+  b.firstElementChild.className = on ? 'ph-fill ph-bell-ringing' : 'ph ph-bell-slash';
+}
+// Botón Atrás del móvil: cierra la hoja que esté abierta.
+function atras() { return cerrarHojas(); }
+if (app) {
+  pintarAvisos();
+  $('bell').addEventListener('click', () => app.ponerAvisos(!app.avisos()));
+  $('offline').textContent = 'Sin conexión con el PC. Toca para revisar';
+  $('offline').addEventListener('click', () => app.conexion());
+}
+
+async function poll() {
+  try {
+    const r = await api('/api/estado');
+    if (r.status === 401) { setText($('sumTxt'), 'Sin acceso: abre la URL del PC'); return; }
+    const s = await r.json();
+    if (!cambio.ocupado()) render(s); // a mitad de un cambio de diseño no se toca nada: se pinta en la siguiente
+    document.body.classList.remove('off'); fallos = 0;
+  } catch (e) {
+    document.body.classList.add('off');
+    // Al salir de casa cambia la dirección del PC: la app prueba las demás que conoce.
+    if (app && ++fallos % 4 === 0) app.reconectar();
+  }
+}
+setInterval(poll, 1500); poll();
+
+// ---------- Editor de atajos: se abre manteniendo pulsado cualquier atajo ----------
+let edAtajos = [], pulsado = null, tocadoLargo = false;
+document.addEventListener('pointerdown', (e) => {
+  tocadoLargo = false;
+  const t = e.target.closest('.tile.tecla'); if (!t) return;
+  const x = e.clientX, y = e.clientY;
+  pulsado = { x, y, t: setTimeout(() => { pulsado = null; tocadoLargo = true; abrirEditor(); }, 650) };
+});
+const soltar = () => { if (pulsado) { clearTimeout(pulsado.t); pulsado = null; } };
+document.addEventListener('pointermove', (e) => { if (pulsado && Math.hypot(e.clientX - pulsado.x, e.clientY - pulsado.y) > 10) soltar(); });
+['pointerup', 'pointercancel'].forEach((n) => document.addEventListener(n, soltar));
+document.addEventListener('contextmenu', (e) => { if (e.target.closest('.tile.tecla')) e.preventDefault(); });
+async function abrirEditor() {
+  try { edAtajos = await (await api('/api/atajos')).json(); } catch (e) { avisar('El PC no responde'); return; }
+  pintarEditor(); hoja('editor', true);
+}
+function pintarEditor() {
+  $('edLista').innerHTML = edAtajos.map((a, i) => {
+    const dibujo = a.imagen ? '<img src="' + esc(a.imagen) + '" alt="">' : '<i class="ph ph-' + esc(a.icono || 'square') + '"></i>';
+    const cara = a.tipo === 'comando' ? '<span class="cara">' + dibujo + '</span>' : '<button class="cara" data-ed="icono" data-i="' + i + '" aria-label="Cambiar el icono de ' + esc(a.nombre || 'este atajo') + '">' + dibujo + '<i class="ph-fill ph-pencil-simple lapiz"></i></button>';
+    const acc = '<span class="acc"><button data-ed="sube" data-i="' + i + '" aria-label="Subir"><i class="ph ph-arrow-up"></i></button><button data-ed="baja" data-i="' + i + '" aria-label="Bajar"><i class="ph ph-arrow-down"></i></button><button data-ed="quita" data-i="' + i + '" aria-label="Quitar ' + esc(a.nombre) + '"><i class="ph ph-trash"></i></button></span>';
+    if (a.tipo === 'comando') return '<div class="ed-fila">' + cara + '<input value="' + esc(a.nombre) + '" disabled aria-label="Nombre"><span class="fijo">Comando: se edita en config.json</span>' + acc + '</div>';
+    return '<div class="ed-fila" data-i="' + i + '">' + cara +
+      '<input data-c="nombre" value="' + esc(a.nombre) + '" placeholder="Nombre" aria-label="Nombre">' +
+      '<select data-c="tipo" aria-label="Tipo"><option value="abrir"' + (a.tipo === 'abrir' ? ' selected' : '') + '>Abrir</option><option value="teclas"' + (a.tipo === 'teclas' ? ' selected' : '') + '>Teclas</option></select>' +
+      '<input class="valor" data-c="valor" value="' + esc(a.valor) + '" placeholder="' + (a.tipo === 'teclas' ? 'ctrl+shift+s' : 'https://… o C:\\carpeta') + '" aria-label="Destino">' + acc + '</div>';
+  }).join('');
+}
+$('edLista').addEventListener('input', (e) => {
+  const f = e.target.closest('[data-i]'), c = e.target.dataset.c; if (!f || !c) return;
+  const a = edAtajos[f.dataset.i]; a[c] = e.target.value;
+});
+$('edLista').addEventListener('change', (e) => { if (e.target.dataset.c === 'tipo') pintarEditor(); });
+$('edLista').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ed]'); if (!b) return;
+  if (b.dataset.ed === 'icono') return abrirIconos(Number(b.dataset.i));
+  const i = Number(b.dataset.i), j = b.dataset.ed === 'sube' ? i - 1 : i + 1;
+  if (b.dataset.ed === 'quita') edAtajos.splice(i, 1);
+  else if (j >= 0 && j < edAtajos.length) [edAtajos[i], edAtajos[j]] = [edAtajos[j], edAtajos[i]];
+  pintarEditor();
+});
+// Selector de iconos: una rejilla de iconos de Phosphor con nombre en español, en vez de escribir el nombre.
+const ICONOS = [
+  ['globe', 'web internet navegador'], ['google-chrome-logo', 'chrome navegador'], ['youtube-logo', 'youtube vídeo'], ['envelope-simple', 'correo email'], ['chat-circle', 'chat mensajes'],
+  ['whatsapp-logo', 'whatsapp'], ['telegram-logo', 'telegram'], ['discord-logo', 'discord'], ['slack-logo', 'slack'], ['x-logo', 'x twitter'],
+  ['instagram-logo', 'instagram'], ['spotify-logo', 'spotify música'], ['music-notes', 'música'], ['headphones', 'auriculares'], ['microphone', 'micrófono'],
+  ['video-camera', 'cámara vídeo llamada'], ['camera', 'foto cámara'], ['image', 'imagen fotos'], ['film-strip', 'película cine'], ['game-controller', 'juegos mando'],
+  ['terminal-window', 'terminal consola claude'], ['code', 'código programar'], ['github-logo', 'github'], ['git-branch', 'git'], ['bug', 'error bug'],
+  ['folder', 'carpeta'], ['folder-open', 'carpeta abierta'], ['download-simple', 'descargas'], ['file-text', 'documento texto'], ['note-pencil', 'notas'],
+  ['calendar', 'calendario'], ['clock', 'reloj hora'], ['timer', 'temporizador'], ['alarm', 'alarma'], ['check-square', 'tareas'],
+  ['desktop', 'escritorio pc'], ['monitor', 'pantalla monitor'], ['laptop', 'portátil'], ['device-mobile', 'móvil'], ['printer', 'impresora'],
+  ['scissors', 'captura recortar'], ['screencast', 'grabar pantalla'], ['calculator', 'calculadora'], ['lock', 'bloquear candado'], ['power', 'apagar'],
+  ['moon', 'suspender noche'], ['gear', 'ajustes configuración'], ['wifi-high', 'wifi red'], ['bluetooth', 'bluetooth'], ['lightbulb', 'luz idea'],
+  ['house', 'casa inicio'], ['shopping-cart', 'compras tienda'], ['currency-btc', 'bitcoin'], ['wallet', 'cartera dinero'], ['chart-line-up', 'gráfica bolsa'],
+  ['star', 'favorito estrella'], ['heart', 'corazón'], ['rocket', 'cohete'], ['sparkle', 'ia magia'], ['robot', 'robot ia'],
+  ['car', 'coche'], ['airplane', 'avión viaje'], ['map-pin', 'mapa'], ['coffee', 'café'], ['book-open', 'libro leer'],
+];
+let iconoDe = -1;
+function abrirIconos(i) {
+  iconoDe = i; $('icBuscar').value = ''; pintarIconos(); $('edIconos').hidden = false; $('icBuscar').focus({ preventScroll: true });
+}
+function pintarIconos() {
+  const q = $('icBuscar').value.trim().toLowerCase(), actual = (edAtajos[iconoDe] || {}).icono;
+  const lista = ICONOS.filter(([n, p]) => !q || p.includes(q) || n.includes(q));
+  $('icRejilla').innerHTML = lista.map(([n, p]) => '<button class="ic-op' + (n === actual ? ' sel' : '') + '" data-icono="' + n + '" aria-label="' + p.split(' ')[0] + '"><i class="ph ph-' + n + '"></i></button>').join('') || '<div class="empty">Ningún icono con ese nombre.</div>';
+}
+$('icBuscar').addEventListener('input', pintarIconos);
+$('edIconos').addEventListener('click', (e) => {
+  if (e.target.closest('[data-ic="cerrar"]')) { $('edIconos').hidden = true; return; }
+  const b = e.target.closest('[data-icono]'); if (!b || !edAtajos[iconoDe]) return;
+  const a = edAtajos[iconoDe]; a.icono = b.dataset.icono; delete a.imagen;
+  $('edIconos').hidden = true; pintarEditor();
+});
+$('edPersonalizar').addEventListener('click', () => { hoja('editor', false); abrirAjustes(); });
+$('edAnadir').addEventListener('click', () => { edAtajos.push({ nombre: '', icono: 'star', tipo: 'abrir', valor: '' }); pintarEditor(); $('edLista').lastElementChild.querySelector('input').focus(); });
+$('edGuardar').addEventListener('click', async () => {
+  let r = null;
+  try { r = await (await api('/api/atajos', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(edAtajos) })).json(); } catch (e) {}
+  if (!r) avisar('El PC no responde'); else if (r.error) avisar(r.error); else { hoja('editor', false); tilesKey = ''; poll(); }
+});
+
+// Aviso breve cuando el PC no ha podido hacer lo que se le ha pedido.
+let quitarAviso;
+function avisar(t) { const el = $('aviso'); el.textContent = t; el.classList.add('on'); clearTimeout(quitarAviso); quitarAviso = setTimeout(() => el.classList.remove('on'), 4000); }
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-a]');
+  if (!b) return;
+  if (tocadoLargo) { tocadoLargo = false; return; } // la pulsación larga abre el editor, no el atajo
+  if (b.classList.contains('tile')) { b.classList.add('fired'); setTimeout(() => b.classList.remove('fired'), 450); }
+  if (b.dataset.a === 'playpause' && mediaNow && mediaNow.hay) {
+    // Cambio inmediato y se ignora lo que diga el PC durante 3 s, para que el icono no vaya y vuelva.
+    mediaNow.pos = curPos(); mediaNow.medido = Date.now() + clockOffset;
+    mediaNow.sonando = !mediaNow.sonando; lockPlay = Date.now() + 3000;
+    pintarPlay(mediaNow.sonando);
+  }
+  let r = null;
+  try { r = await (await api('/api/accion?id=' + encodeURIComponent(b.dataset.a), { method: 'POST' })).json(); } catch (e2) {}
+  if (!r) avisar('El PC no responde'); else if (!r.ok) avisar('No se ha podido abrir ' + (r.nombre || 'este atajo'));
+});
+</script>
+</body>
+</html>

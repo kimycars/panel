@@ -1,0 +1,45 @@
+# Panel: guía para agentes
+
+Panel de mando para una tablet que se conecta al PC por la wifi. Lee esto antes de cambiar nada. Los textos de la interfaz van en español.
+
+## Piezas
+
+- `server.js`: servidor HTTP de Node sin dependencias. Sirve `public/` y la API (`/api/estado` cada 1,5 s, `/api/accion`, `/api/atajos`, audio, avisos). Todo pide el código de `token.txt`.
+- `agent.ps1` + `audio.cs`: proceso de PowerShell que el servidor mantiene abierto. Lee lo que suena y el volumen, y pulsa teclas. Solo Windows.
+- `hook.js`: hook común de los agentes (Claude Code, Codex u otro; el agente va como segundo argumento). Guarda el estado de cada sesión en `~/.claude/panel-state/<id>.json`.
+- `configurar.js`: pone o quita los hooks de cada agente (`--agentes claude,codex`) y el arranque con Windows.
+- Personalizar (`/api/panel`, en `config.json` bajo `panel`, `tareas` y `crono`): temática (`TEMAS` en disenos.js filtra `DISENOS`), tarjeta grande (`tiempo`, `tareas` o `crono`, la pinta `renderTarjeta` en index.html usando las mismas piezas: `marcador`, `reinicio`, `limites` y `semana`) y agentes. El navegador guarda una copia en `localStorage.panelPref` y recarga si el PC dice otra cosa, porque los fondos rotulan el agente y la tarjeta al montarse (`rotulo()` en disenos.js).
+- `configurar.js`: conecta los hooks y el arranque con Windows (lo usa el instalador).
+- El tiempo de Claude sale de `~/.claude/panel-state/actividad.log`, que escribe `hook.js`; `tiempo()` en `server.js` lo resume.
+- `config.ejemplo.json`: atajos por defecto. `config.json` es del usuario: no lo subas a git ni lo pises.
+- `public/index.html`: estructura, lógica y el diseño Salpicadero, que es la base.
+- `public/disenos/disenos.js`: los otros cinco diseños y el cambio entre ellos.
+- `public/disenos/disenos.css`: colores, letras y materiales de cada diseño, bajo `[data-d="..."]`.
+- `versiones/`: scripts de Python que prepararon imágenes y trazados. No se ejecutan al arrancar.
+
+## Cómo está hecho el panel
+
+Es un solo panel con las mismas piezas en todos los diseños. Al deslizar, cada pieza viaja de su sitio en un diseño a su sitio en el otro mientras cambia de aspecto. Así que un diseño no es una página: es una lista de posiciones más un bloque de CSS.
+
+- `DISENOS`: id, nombre y color de fondo de cada diseño.
+- `PIEZAS`: el selector de cada pieza.
+- `SITIOS`: dónde va cada pieza en un lienzo de 1180 × 820 que se escala a la pantalla: `[x, y, ancho, alto, tamaño de letra]`. Una pieza que no está en `SITIOS` no se enseña en ese diseño.
+- `MEDIDORES`: cómo se dibujan CPU, GPU, RAM y ping en cada diseño (SVG).
+- `FONDOS`: el fondo de cada diseño (imagen o SVG).
+- En vertical y en el móvil, todos los diseños usan la rejilla del Salpicadero con su propio material.
+
+## Recetas
+
+**Añadir un diseño.** Añade una entrada en `DISENOS`, `SITIOS`, `MEDIDORES` y `FONDOS`, y un bloque `[data-d="tu-id"]` en `disenos.css`. Copia un diseño parecido y cambia lo que haga falta. Prueba con `?d=tu-id` en la dirección. Comprueba a 1180 × 820 (iPad en horizontal) y a 375 de ancho (móvil).
+
+**Añadir o cambiar un atajo.** El usuario lo hace manteniendo pulsado un atajo en el panel. A mano, en `config.json`: `{ "id", "nombre", "icono" (nombre de Phosphor) o "imagen" (ruta en public/icons/), "tipo": "abrir" | "teclas" | "comando", "valor" }`. `abrir` acepta webs, carpetas (con `~` para la carpeta del usuario) y programas.
+
+**Añadir un dato al panel.** Léelo en `server.js` y añádelo a lo que devuelve `estado()`. Píntalo en `render()` de `index.html`. Para que salga en los diseños, dale un sitio en `SITIOS`.
+
+## Reglas
+
+- La fluidez del cambio entre diseños se midió en un iPad. No quites `will-change` ni metas `filter` en piezas que se mueven sin volver a medir. Las animaciones al soltar el dedo van con `element.animate` (solo `transform` y `opacity`).
+- Nada baja de opacidad 0,002: Safari no dibuja lo que está a 0 y luego aparece tarde.
+- Una forma regular (círculo, hexágono) lleva ancho y alto explícitos, no `aspect-ratio` con `max-height`: Safari las deforma.
+- Sin marcas ni logotipos de terceros en las imágenes.
+- Los atajos de tipo `comando` no se pueden crear desde el panel, a propósito: quien tenga el código podría ejecutar cualquier cosa. No quites esa limitación.

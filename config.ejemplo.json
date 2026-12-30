@@ -1,0 +1,14 @@
+{
+  "puerto": 8787,
+  "atajos": [
+    { "id": "claude", "nombre": "Claude", "icono": "sparkle", "tipo": "abrir", "valor": "claude:" },
+    { "id": "navegador", "nombre": "Navegador", "icono": "globe", "tipo": "abrir", "valor": "https://www.google.com" },
+    { "id": "documentos", "nombre": "Documentos", "icono": "folder-simple", "tipo": "abrir", "valor": "~/Documents" },
+    { "id": "descargas", "nombre": "Descargas", "icono": "download-simple", "tipo": "abrir", "valor": "~/Downloads" },
+    { "id": "escritorio", "nombre": "Mostrar escritorio", "icono": "desktop", "tipo": "teclas", "valor": "win+d" },
+    { "id": "captura", "nombre": "Captura de pantalla", "icono": "scissors", "tipo": "teclas", "valor": "win+shift+s" },
+    { "id": "calculadora", "nombre": "Calculadora", "icono": "calculator", "tipo": "abrir", "valor": "calc" },
+    { "id": "bloquear", "nombre": "Bloquear el PC", "icono": "lock-simple", "tipo": "comando", "valor": "rundll32.exe user32.dll,LockWorkStation" }
+  ],
+  "salidasOcultas": []
+}

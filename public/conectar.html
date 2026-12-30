@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conectar el panel</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #14171a; color: #ece6d6; font: 17px/1.5 system-ui, sans-serif; }
+  main { max-width: 560px; padding: 32px; text-align: center; }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  #qr { display: inline-block; padding: 16px; margin: 20px 0; border-radius: 16px; background: #fff; }
+  #qr svg { display: block; width: 260px; height: 260px; }
+  code { display: block; padding: 10px; border-radius: 10px; background: #22272b; word-break: break-all; font-size: 15px; }
+  ol { text-align: left; color: #b9b3a5; }
+  .error { color: #ff9b8a; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Abre el panel en tu tablet</h1>
+  <p>Con la tablet en la misma wifi que este PC, apunta la cámara a este código.</p>
+  <div id="qr" aria-label="Código QR con la dirección del panel"></div>
+  <code id="url">…</code>
+  <ol>
+    <li>Abre la dirección en el navegador de la tablet.</li>
+    <li>En un iPad: Compartir, Añadir a pantalla de inicio, para tenerlo a pantalla completa.</li>
+    <li>Si Windows pregunta por el cortafuegos, permítelo en redes privadas.</li>
+    <li>Para editar los atajos, mantén pulsado cualquiera de ellos.</li>
+  </ol>
+</main>
+<script src="qrcode.js"></script>
+<script>
+// Se abre desde el instalador con ?t=<código>. La dirección de la red de casa la da el servidor.
+const t = new URLSearchParams(location.search).get('t') || '';
+fetch('/api/conexion?t=' + encodeURIComponent(t)).then((r) => r.json()).then((c) => {
+  if (!c.direcciones || !c.direcciones.length) throw new Error('sin red');
+  const url = 'http://' + c.direcciones[0] + ':' + c.puerto + '/?t=' + encodeURIComponent(t);
+  document.getElementById('url').textContent = url;
+  const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+  document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+}).catch(() => { const u = document.getElementById('url'); u.className = 'error'; u.textContent = 'No se ha encontrado la red de este PC. Comprueba que está conectado a la wifi y vuelve a abrir esta página.'; });
+</script>
+</body>
+</html>
