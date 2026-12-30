@@ -10,7 +10,7 @@ It is made to be changed. Open the folder with Claude Code (or any agent) and as
 
 ## What you need
 
-- Windows 10 or 11, or Linux. On Linux, music, volume and keys need `playerctl`, `wpctl` or `pactl`, and `xdotool` (X11) or `ydotool` (Wayland). Mac: in progress, untested.
+- Windows 10 or 11, or Linux. On Linux the installer also installs what music, volume and keys need (`playerctl`, `pactl`, `xdotool`, `ydotool`) with your package manager; it asks for your password once. Mac: in progress, untested.
 - GPU meter: any brand. NVIDIA gives the most detail; on AMD and Intel it shows use and video memory.
 - Node.js 18 or newer.
 - An NVIDIA graphics card for the GPU gauge (`nvidia-smi`). Without one, that gauge shows no data.

@@ -53,6 +53,38 @@ if [ -z "$NODE" ]; then
 fi
 echo "Node.js: $NODE"
 
+# Linux: las herramientas para la música (playerctl), el volumen (pactl) y las teclas (xdotool en X11, ydotool en Wayland).
+# Se instalan con el gestor de paquetes de la distribución; sudo pide la contraseña en la terminal.
+if [ "$PLAT" = linux ]; then
+  FALTAN=""
+  for p in playerctl pactl xdotool ydotool; do command -v $p >/dev/null 2>&1 || FALTAN="$FALTAN $p"; done
+  if [ -n "$FALTAN" ]; then
+    m "Instalando lo que necesita el panel:$FALTAN (puede pedir tu contraseña)" "Installing what the panel needs:$FALTAN (it may ask for your password)"
+    SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO=sudo && { sudo -v </dev/tty || true; }
+    if command -v apt-get >/dev/null 2>&1; then $SUDO apt-get install -y playerctl pulseaudio-utils xdotool ydotool </dev/tty || true
+    elif command -v dnf >/dev/null 2>&1; then $SUDO dnf install -y playerctl pulseaudio-utils xdotool ydotool </dev/tty || true
+    elif command -v pacman >/dev/null 2>&1; then $SUDO pacman -S --needed --noconfirm playerctl libpulse xdotool ydotool </dev/tty || true
+    elif command -v zypper >/dev/null 2>&1; then $SUDO zypper --non-interactive install playerctl pulseaudio-utils xdotool ydotool </dev/tty || true
+    else m "No reconozco el gestor de paquetes: instala a mano playerctl, pactl, xdotool y ydotool." "Unknown package manager: install playerctl, pactl, xdotool and ydotool yourself."
+    fi
+  fi
+  # Wayland: ydotool escribe en /dev/uinput a través de su servicio ydotoold. Se deja el servicio arrancando con la sesión
+  # y una regla para que el usuario pueda usar /dev/uinput (vale desde el próximo inicio de sesión).
+  if [ "${XDG_SESSION_TYPE:-}" = wayland ] && command -v ydotoold >/dev/null 2>&1; then
+    SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO=sudo && { sudo -v </dev/tty || true; }
+    echo 'KERNEL=="uinput", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"' | $SUDO tee /etc/udev/rules.d/80-panel-uinput.rules >/dev/null || true
+    $SUDO usermod -aG input "$(id -un)" </dev/tty || true
+    # Ubuntu y Debian traen ya su servicio (ydotool.service); si no, se crea uno.
+    if [ -f /usr/lib/systemd/user/ydotool.service ]; then systemctl --user enable --now ydotool.service 2>/dev/null || true
+    else
+    mkdir -p "$HOME/.config/systemd/user"
+    printf '[Unit]\nDescription=ydotoold para el panel\n\n[Service]\nExecStart=%s\nRestart=on-failure\n\n[Install]\nWantedBy=default.target\n' "$(command -v ydotoold)" > "$HOME/.config/systemd/user/panel-ydotoold.service"
+    systemctl --user daemon-reload 2>/dev/null && systemctl --user enable --now panel-ydotoold.service 2>/dev/null || true
+    fi
+    WAYLAND_AVISO=1
+  fi
+fi
+
 cd "$DESTINO"
 "$NODE" configurar.js
 
@@ -65,5 +97,5 @@ URL="http://localhost:$PUERTO/conectar.html?t=$(cat token.txt)"
 if [ "$PLAT" = darwin ]; then open "$URL"; else xdg-open "$URL" >/dev/null 2>&1 || true; fi
 m "Listo. Abre esta dirección si no se ha abierto sola y escanea el QR con la tablet:" "Done. Open this address if it didn't open by itself and scan the QR with your tablet:"
 echo "  $URL"
-if [ "$PLAT" = linux ]; then m "Para las teclas, lo que suena y el volumen hacen falta xdotool, playerctl y wpctl o pactl." "Keys, now playing and volume need xdotool, playerctl and wpctl or pactl."; fi
+if [ "${WAYLAND_AVISO:-0}" = 1 ]; then m "Los atajos de teclado funcionarán después de cerrar sesión y volver a entrar." "Keyboard shortcuts will work after you log out and back in."; fi
 m "Para desinstalar: sh \"$DESTINO/desinstalar.sh\"" "To uninstall: sh \"$DESTINO/desinstalar.sh\""

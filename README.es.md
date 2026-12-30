@@ -10,7 +10,7 @@ Está hecho para cambiarlo. Abre la carpeta con Claude Code (o cualquier agente)
 
 ## Qué necesitas
 
-- Windows 10 u 11, o Linux. En Linux, la música, el volumen y las teclas necesitan `playerctl`, `wpctl` o `pactl`, y `xdotool` (X11) o `ydotool` (Wayland). Mac: en marcha, sin probar.
+- Windows 10 u 11, o Linux. En Linux el instalador también instala lo que necesitan la música, el volumen y las teclas (`playerctl`, `pactl`, `xdotool`, `ydotool`) con el gestor de paquetes; pide la contraseña una vez. Mac: en marcha, sin probar.
 - Medidor de la GPU: cualquier marca. NVIDIA da más detalle; en AMD e Intel enseña el uso y la memoria de vídeo.
 - Node.js 18 o más nuevo.
 - Una gráfica NVIDIA para el medidor de GPU (`nvidia-smi`). Sin ella, ese medidor sale sin datos.
