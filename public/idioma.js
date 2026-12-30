@@ -65,7 +65,7 @@ const EN = {
   'Lista de tareas': 'Task list', 'Lo que tienes pendiente, a mano': 'What you have to do, at hand',
   'Para medir lo que estás haciendo': 'To time what you are doing',
   'Conectado al guardar': 'Connected when you save', 'Sin conectar': 'Not connected',
-  'Elige un estilo para empezar.': 'Choose a style to start.',
+  'Elige un diseño para empezar.': 'Pick a design to start.', 'Diseño': 'Design', 'Instala la app del panel': 'Install the panel app', 'En Android el panel va mejor en su app: a pantalla completa, sin la barra del navegador y con avisos cuando un agente te espera.': 'On Android the panel works best in its app: full screen, without the browser bar, and with alerts when an agent is waiting for you.', 'Android te pedirá permiso para instalar apps de este navegador la primera vez. Después de instalarla, vuelve aquí y toca «Ya la tengo».': 'Android will ask for permission to install apps from this browser the first time. Once it is installed, come back here and tap «I have it».', 'Ya la tengo: abrir en la app': 'I have it: open in the app', 'Seguir en el navegador': 'Continue in the browser',
   'Codex pide aprobar los hooks nuevos: ábrelo y apruébalos en /hooks.': 'Codex asks you to approve new hooks: open it and approve them in /hooks.',
   'Puedes cambiarlo cuando quieras: mantén pulsado un atajo y toca Personalizar.': 'You can change this any time: press and hold a shortcut and tap Customize.',
   'Coches': 'Cars', 'Calma': 'Calm', 'Tech': 'Tech',

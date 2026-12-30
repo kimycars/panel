@@ -226,12 +226,20 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid #ffd27a; out
 .ed-pie { display: flex; align-items: center; gap: 10px; }
 .ed-pie .nota { flex: 1; font-size: 13px; color: var(--tx2); line-height: 1.35; }
 .ed-pie button { padding: 0 16px; font-size: 16px; font-weight: 600; display: flex; gap: 8px; }
-.ed-pie .guardar { background: var(--marfil); color: #15191c; }
+.ed-pie .guardar, .bajar-app .guardar { background: var(--marfil); color: #15191c; }
 @media (max-width: 760px) { .ed-fila { grid-template-columns: 40px 1fr; padding-bottom: 8px; border-bottom: 1px solid #2c3236; } .ed-fila > :not(.cara), .ed-fila .fijo { grid-column: 2; } .ed-fila > .cara { align-self: start; margin-top: 4px; } .ed-fila .acc { order: 9; justify-content: flex-end; } .ed-pie .nota { display: none; } }
 
 
 /* ---------- Personalizar y tareas ---------- */
-.sheet.ajustes .box { width: 820px; overflow-y: auto; }
+/* Personalizar ocupa toda la pantalla: los diseños se ven en miniatura, agrupados por temática. */
+.sheet.ajustes .box { width: 100vw; height: 100dvh; max-width: none; max-height: none; border-radius: 0; overflow-y: auto; padding: 24px max(24px, calc((100vw - 1180px) / 2)); }
+.aj-tema { margin-bottom: 14px; } .aj-tema > b { display: block; font-size: 15px; font-weight: 600; color: var(--tx2); margin: 0 0 8px; }
+.aj-dis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.aj-mini { padding: 0; border-radius: var(--r-sm); overflow: hidden; text-align: left; color: var(--tx); background: rgba(255,255,255,.05); border: 2px solid rgba(255,255,255,.14); transition: border-color .15s, transform .1s; }
+.aj-mini:active { transform: scale(.98); } .aj-mini.on { border-color: var(--aguja, var(--ambar)); box-shadow: 0 0 0 2px var(--aguja, var(--ambar)); }
+.aj-mini img { display: block; width: 100%; aspect-ratio: 1600 / 1112; object-fit: cover; background: rgba(0,0,0,.3); }
+.aj-mini span { display: block; padding: 8px 10px; font-size: 15px; font-weight: 600; }
+@media (max-width: 760px) { .aj-dis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .aj-grupo h4 { font: 600 14px/1.2 var(--num); letter-spacing: .04em; color: var(--tx2); margin-bottom: 8px; }
 .aj-ops { display: grid; gap: 10px; } .aj-ops.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); } .aj-ops.dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .aj-op { min-height: 76px; padding: 12px 14px; border-radius: var(--r-sm); text-align: left; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 10px; color: var(--tx); background: rgba(255,255,255,.05); border: 1.5px solid rgba(255,255,255,.14); transition: border-color .15s, background .15s, transform .1s; }
@@ -243,6 +251,16 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid #ffd27a; out
 .aj-tiras { display: flex; gap: 3px; } .aj-tiras i { width: 12px; height: 26px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
 #ajGuardar:disabled { opacity: .4; }
 .sheet.tareas .box { width: 620px; }
+/* Android, fuera de la app: lo primero que se ve es instalar la app. Va por encima de todo, también de Personalizar. */
+.bajar-app { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: var(--bg, #0d1014); color: var(--tx); text-align: center; }
+.bajar-app[hidden] { display: none; }
+.bajar-app > div { max-width: 520px; display: grid; gap: 14px; justify-items: center; }
+.bajar-app .ph-device-tablet-speaker { font-size: 56px; color: var(--aguja, var(--ambar)); }
+.bajar-app h2 { font: 600 28px/1.2 var(--num); } .bajar-app p { color: var(--tx2); font-size: 17px; line-height: 1.45; }
+.bajar-app .guardar { display: inline-flex; gap: 8px; align-items: center; text-decoration: none; font-size: 18px; font-weight: 600; padding: 14px 22px; border-radius: var(--r-sm); min-height: 52px; }
+.bajar-app small { color: var(--tx2); font-size: 13px; }
+.bajar-app .otras { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.bajar-app .otras a, .bajar-app .otras button { color: var(--tx); text-decoration: underline; font-size: 15px; min-height: 44px; }
 .ta-nueva { display: flex; gap: 10px; } .ta-nueva input, .ta-fila input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: var(--r-sm); border: 1px solid #3a4046; background: #15191c; color: var(--tx); font: inherit; font-size: 16px; }
 .ta-nueva button { min-height: 44px; padding: 0 16px; border-radius: var(--r-sm); font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; background: var(--marfil); color: #15191c; }
 .ta-lista { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 0; }
@@ -502,10 +520,17 @@ body.off .offline { display: block; }
     </div>
   </div>
 </div>
+<div class="bajar-app" id="bajarApp" hidden>
+  <div><i class="ph ph-device-tablet-speaker"></i><h2>Instala la app del panel</h2>
+  <p>En Android el panel va mejor en su app: a pantalla completa, sin la barra del navegador y con avisos cuando un agente te espera.</p>
+  <a class="guardar" href="panel.apk" download><i class="ph ph-download-simple"></i> Descargar la app</a>
+  <small>Android te pedirá permiso para instalar apps de este navegador la primera vez. Después de instalarla, vuelve aquí y toca «Ya la tengo».</small>
+  <div class="otras"><a id="bajarAbrir">Ya la tengo: abrir en la app</a><button id="bajarNo">Seguir en el navegador</button></div></div>
+</div>
 <div class="sheet ajustes" id="ajustes" aria-hidden="true" inert>
   <div class="modulo box" role="dialog" aria-modal="true" aria-labelledby="ajTit">
     <div class="hd"><h3 id="ajTit">Tu panel</h3><button class="close press" data-cerrar="ajustes" aria-label="Cerrar"><i class="ph ph-x"></i></button></div>
-    <section class="aj-grupo" aria-labelledby="ajT1"><h4 id="ajT1">Estilo</h4><div class="aj-ops tres" id="ajTema" role="radiogroup" aria-labelledby="ajT1"></div></section>
+    <section class="aj-grupo" aria-labelledby="ajT1"><h4 id="ajT1">Diseño</h4><div id="ajTema" role="radiogroup" aria-labelledby="ajT1"></div></section>
     <section class="aj-grupo" aria-labelledby="ajT2"><h4 id="ajT2">Tarjeta grande</h4><div class="aj-ops tres" id="ajTarjeta" role="radiogroup" aria-labelledby="ajT2"></div></section>
     <section class="aj-grupo" aria-labelledby="ajT3"><h4 id="ajT3">Agentes que usas</h4><div class="aj-ops dos" id="ajAgentes" role="group" aria-labelledby="ajT3"></div></section>
     <section class="aj-grupo" aria-labelledby="ajT4"><h4 id="ajT4">Idioma</h4><div class="aj-ops tres" id="ajIdioma" role="radiogroup" aria-labelledby="ajT4"></div></section>
@@ -1113,39 +1138,53 @@ function guardarPref(p) {
   let vieja; try { vieja = localStorage.getItem('panelPref'); localStorage.setItem('panelPref', nueva); } catch (e) { return; }
   if (vieja !== nueva) location.reload();
 }
+// Abre este panel en la app de Android; si no está instalada, Android descarga el APK.
+const enlaceApp = () => 'intent://abrir?u=' + encodeURIComponent(location.origin + '/?' + tq()) + '#Intent;scheme=panel;package=com.kimycars.panel;S.browser_fallback_url=' + encodeURIComponent(location.origin + '/panel.apk') + ';end';
+// Android en el navegador: la primera vez se ofrece la app antes que nada. «Seguir en el navegador» lo recuerda.
+{ let no = false; try { no = localStorage.getItem('sinApp') === '1'; } catch (e) {}
+  if (/Android/i.test(navigator.userAgent) && !/PanelApp/.test(navigator.userAgent) && !no) {
+    $('bajarApp').hidden = false; $('bajarAbrir').href = enlaceApp();
+    $('bajarNo').addEventListener('click', () => { try { localStorage.setItem('sinApp', '1'); } catch (e) {} $('bajarApp').hidden = true; });
+  } }
 function abrirAjustes(p = ultimo && ultimo.panel) {
   if (!p) return;
-  ajustes = { tema: p.tema, tarjeta: p.tarjeta, agentes: p.agentes.slice(), idioma: p.idioma || 'auto' };
+  let dis = null; try { dis = localStorage.getItem('diseno'); } catch (e) {}
+  if (!p.tema || !(TEMAS[p.tema] && TEMAS[p.tema][1].includes(dis))) dis = p.tema ? TEMAS[p.tema][1][0] : null;
+  ajustes = { tema: p.tema, diseno: dis, tarjeta: p.tarjeta, agentes: p.agentes.slice(), idioma: p.idioma || 'auto' };
   pintarAjustes(); hoja('ajustes', true);
 }
 function pintarAjustes() {
   const op = (grupo, val, on, tipo, cabeza, cuerpo) => '<button class="aj-op' + (on ? ' on' : '') + '" data-aj="' + grupo + '" data-v="' + val + '" role="' + tipo + '" aria-checked="' + on + '">' + cabeza + cuerpo + '</button>';
-  $('ajTema').innerHTML = Object.entries(TEMAS).map(([k, [nombre, ds]]) => op('tema', k, ajustes.tema === k, 'radio',
-    '<span class="aj-tiras">' + ds.map((d) => '<i style="background:' + TODOS.find((x) => x[0] === d)[2] + '"></i>').join('') + '</span><b>' + nombre + '</b>',
-    '<small>' + ds.map((d) => TODOS.find((x) => x[0] === d)[1]).join(', ') + '</small>')).join('');
+  // Cada diseño en miniatura, agrupado por temática. Elegir uno elige también su temática (el panel pasa por sus cuatro).
+  $('ajTema').innerHTML = Object.entries(TEMAS).map(([k, [nombre, ds]]) => '<div class="aj-tema"><b>' + nombre + '</b><div class="aj-dis">' + ds.map((d) =>
+    '<button class="aj-mini' + (ajustes.diseno === d ? ' on' : '') + '" data-aj="diseno" data-v="' + d + '" data-t="' + k + '" role="radio" aria-checked="' + (ajustes.diseno === d) + '"><img src="disenos/muestras/' + d + '.webp" alt="" loading="lazy"><span>' + TODOS.find((x) => x[0] === d)[1] + '</span></button>').join('') + '</div></div>').join('');
   $('ajTarjeta').innerHTML = Object.entries(TARJETAS).map(([k, [nombre, txt]]) => op('tarjeta', k, ajustes.tarjeta === k, 'radio', '<i class="ph ' + MODOS[k][0] + ' aj-ico"></i><b>' + nombre + '</b>', '<small>' + txt + '</small>')).join('');
   $('ajAgentes').innerHTML = Object.entries(AGENTES).map(([k, [nombre, ico]]) => op('agentes', k, ajustes.agentes.includes(k), 'checkbox', '<i class="ph ' + ico + ' aj-ico"></i><b>' + nombre + '</b>', '<small>' + (ajustes.agentes.includes(k) ? tr('Conectado al guardar') : tr('Sin conectar')) + '</small>')).join('');
   // En Android, fuera de la app, se ofrece la app (abre el panel a pantalla completa). La app añade «PanelApp» a su navegador.
   if (/Android/i.test(navigator.userAgent) && !/PanelApp/.test(navigator.userAgent)) {
     $('ajAndroid').hidden = false;
-    const dir = location.origin + '/?' + tq();
-    $('ajApkAbrir').href = 'intent://abrir?u=' + encodeURIComponent(dir) + '#Intent;scheme=panel;package=com.kimycars.panel;S.browser_fallback_url=' + encodeURIComponent(location.origin + '/panel.apk') + ';end';
+    $('ajApkAbrir').href = enlaceApp();
   }
   $('ajIdioma').innerHTML = Object.entries(IDIOMAS).map(([k, [nombre, txt]]) => op('idioma', k, ajustes.idioma === k, 'radio', '<i class="ph ph-translate aj-ico"></i><b>' + nombre + '</b>', txt ? '<small>' + tr(txt) + '</small>' : '')).join('');
   $('ajGuardar').disabled = !ajustes.tema || !ajustes.agentes.length;
-  $('ajNota').textContent = !ajustes.tema ? tr('Elige un estilo para empezar.') : ajustes.agentes.includes('codex') ? tr('Codex pide aprobar los hooks nuevos: ábrelo y apruébalos en /hooks.') : tr('Puedes cambiarlo cuando quieras: mantén pulsado un atajo y toca Personalizar.');
+  $('ajNota').textContent = !ajustes.tema ? tr('Elige un diseño para empezar.') : ajustes.agentes.includes('codex') ? tr('Codex pide aprobar los hooks nuevos: ábrelo y apruébalos en /hooks.') : tr('Puedes cambiarlo cuando quieras: mantén pulsado un atajo y toca Personalizar.');
 }
 $('ajustes').addEventListener('click', (e) => {
   const b = e.target.closest('[data-aj]'); if (!b) return;
   const g = b.dataset.aj, v = b.dataset.v;
-  if (g === 'agentes') { const i = ajustes.agentes.indexOf(v); if (i >= 0) { if (ajustes.agentes.length > 1) ajustes.agentes.splice(i, 1); } else ajustes.agentes.push(v); }
+  if (g === 'diseno') { ajustes.diseno = v; ajustes.tema = b.dataset.t; }
+  else if (g === 'agentes') { const i = ajustes.agentes.indexOf(v); if (i >= 0) { if (ajustes.agentes.length > 1) ajustes.agentes.splice(i, 1); } else ajustes.agentes.push(v); }
   else ajustes[g] = v;
   pintarAjustes();
 });
 $('ajGuardar').addEventListener('click', async () => {
-  const j = await guardarPanel(ajustes); if (!j) return;
+  const { diseno, ...datos } = ajustes;
+  const j = await guardarPanel(datos); if (!j) return;
   ajustes = null; hoja('ajustes', false);
+  // El diseño elegido es el primero que se ve; si la temática no cambia, se recarga igual para ponerlo.
+  let antes = null; try { antes = localStorage.getItem('diseno'); localStorage.setItem('diseno', diseno); } catch (e) {}
   guardarPref(j);
+  if (antes !== diseno) location.reload();
 });
 
 // ---------- Diseños ----------
