@@ -588,7 +588,7 @@ function crearCambio({ app, fondo, hojas, alCambiar, alDia }) {
     return m;
   }
   // Los atajos y la lista se desplazan dentro de su caja: durante el viaje la caja no recorta.
-  function abrir(raiz, pag) { const p = raiz.querySelector('.pager'); if (p) { p.style.overflow = 'visible'; [...p.children].forEach((x, i) => { x.style.transform = 'translateX(' + -i * 100 + '%)'; if (i !== pag) { x.dataset.oculta = ''; x.style.visibility = 'hidden'; } }); } raiz.querySelector('.list').style.overflow = 'visible'; }
+  function abrir(raiz, pag) { const p = raiz.querySelector('.pager'); if (p) { p.style.overflow = 'visible'; [...p.children].forEach((x, i) => { x.style.transform = 'translateX(' + -i * 100 + '%)'; if (i !== pag) { x.dataset.oculta = ''; x.style.visibility = 'hidden'; } else { delete x.dataset.oculta; x.style.visibility = ''; } }); } raiz.querySelector('.list').style.overflow = 'visible'; }
   function cerrar(raiz, pag) { const p = raiz.querySelector('.pager'); if (p) { [...p.children].forEach((x) => { x.style.transform = x.style.visibility = ''; delete x.dataset.oculta; }); p.style.overflow = ''; p.scrollLeft = pag * p.clientWidth; } raiz.querySelector('.list').style.overflow = ''; }
   const mezcla = (a, b, p) => a + (b - a) * p, suave = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
   function empezar(dir) {
