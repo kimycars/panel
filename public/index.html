@@ -436,9 +436,9 @@ body.off .offline { display: block; }
 </div>
 <script>
 /* ¿Navegador de Android, fuera de la app? Las tablets suelen pedir la web de escritorio y entonces no dicen «Android»:
-   se reconocen por la pantalla táctil sin ratón en un Linux. La app añade «PanelApp» a su navegador. */
+   se reconocen por tener pantalla táctil sin ser Apple, Windows ni Chromebook (Xiaomi con lápiz o teclado dice tener ratón). La app añade «PanelApp» a su navegador. */
 const enAndroid = !/PanelApp/.test(navigator.userAgent) && (/Android/i.test(navigator.userAgent) || (navigator.userAgentData && navigator.userAgentData.platform === 'Android')
-  || (/Linux|X11/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && !matchMedia('(any-pointer: fine)').matches));
+  || (navigator.maxTouchPoints > 0 && !/Mac|iPhone|iPad|Windows|CrOS/.test(navigator.userAgent)));
 try { if (enAndroid && localStorage.getItem('sinApp') !== '1') document.getElementById('bajarApp').hidden = false; } catch (e) {}
 </script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
