@@ -4,6 +4,7 @@
 // Mac usa osascript (Spotify y Música, volumen, teclas). Lo que falte en el sistema responde con un error y el panel lo enseña vacío.
 const fs = require('fs');
 const os = require('os');
+const path = require('path');
 const { execFile, spawn } = require('child_process');
 
 const MAC = process.platform === 'darwin';
@@ -20,9 +21,21 @@ const lanzar = (cmd, args) => new Promise((ok) => {
 // Calculadora: en Windows basta "calc"; en Linux depende del escritorio.
 const CALC = ['gnome-calculator', 'kcalc', 'qalculate-gtk', 'galculator', 'mate-calc', 'xcalc'];
 // Abre webs, carpetas y ficheros con la app que toque; si no es nada de eso, lo lanza como programa ("firefox", "code").
+// En Linux las carpetas del usuario cambian de nombre con el idioma (~/Documentos, ~/Descargas...):
+// si la ruta no existe, se pregunta a xdg-user-dir dónde están de verdad.
+const XDG = { documents: 'DOCUMENTS', downloads: 'DOWNLOAD', desktop: 'DESKTOP', music: 'MUSIC', pictures: 'PICTURES', videos: 'VIDEOS' };
+async function carpetaReal(ruta) {
+  if (fs.existsSync(ruta)) return ruta;
+  const xdg = XDG[path.basename(ruta).toLowerCase()];
+  const r = xdg && (await run('xdg-user-dir', [xdg]));
+  // Sin esa carpeta configurada, xdg-user-dir devuelve la carpeta personal: eso no cuenta.
+  const d = r && r.trim();
+  return d && d !== os.homedir() && fs.existsSync(d) ? d : null;
+}
 async function abrir(que) {
   if (MAC) return lanzar('open', [que]);
-  if (/^[a-z][a-z0-9+.-]*:/i.test(que) || que.startsWith('/') || fs.existsSync(que)) return lanzar('xdg-open', [que]);
+  if (que.startsWith('/')) { const r = await carpetaReal(que); return r ? lanzar('xdg-open', [r]) : false; }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(que) || fs.existsSync(que)) return lanzar('xdg-open', [que]);
   for (const c of que === 'calc' ? CALC : [que]) if (await lanzar(c, [])) return true;
   return false;
 }
@@ -50,7 +63,8 @@ async function tecla(combo) {
     const golpe = MAC_COD[base] != null ? `key code ${MAC_COD[base]}` : `keystroke "${base}"`;
     return (await osa(`tell application "System Events" to ${golpe}${using}`)) != null ? { ok: true } : { error: 'osascript' };
   }
-  if (media && (await run('playerctl', [{ playpause: 'play-pause', 'next track': 'next', 'previous track': 'previous' }[media]])) != null) return { ok: true };
+  // Va al mismo reproductor que enseña el panel, no al que playerctl elija por su cuenta.
+  if (media && (await run('playerctl', [...(reproductor ? ['-p', reproductor] : []), { playpause: 'play-pause', 'next track': 'next', 'previous track': 'previous' }[media]])) != null) return { ok: true };
   // X11: xdotool. Wayland: ydotool (cualquier escritorio, necesita su servicio ydotoold) o wtype (KDE, Sway, Hyprland).
   const wayland = process.env.XDG_SESSION_TYPE === 'wayland' || !process.env.DISPLAY;
   if (!wayland && (await run('xdotool', ['key', k.map((x) => XDO[x] || x).join('+')])) != null) return { ok: true };
@@ -78,6 +92,7 @@ async function caratula(url) {
     return Buffer.from(await r.arrayBuffer()).toString('base64');
   } catch { return ''; }
 }
+let reproductor = null; // el que enseña el panel (Linux)
 async function media() {
   let m = null;
   if (MAC) {
@@ -95,11 +110,16 @@ async function media() {
       break;
     }
   } else {
-    const s = await run('playerctl', ['metadata', '--format', '{{status}}\t{{title}}\t{{artist}}\t{{album}}\t{{mpris:length}}\t{{position}}\t{{mpris:artUrl}}\t{{playerName}}']);
-    if (s && s.trim()) {
-      const [estado, titulo, artista, album, largo, pos, arte, app] = s.trim().split('\t');
-      m = { titulo, artista, album, app, sonando: estado === 'Playing', pos: Number(pos) / 1e6 || 0, dur: Number(largo) / 1e6 || 0, arte };
-    }
+    // Un GIF en bucle de una web (p. ej. un vídeo de un segundo en un post de X) también se anuncia como reproductor:
+    // se descartan los que duran menos de 10 s y, de los demás, gana el que está sonando.
+    const lista = await run('playerctl', ['-a', 'metadata', '--format', '{{status}}\t{{title}}\t{{artist}}\t{{album}}\t{{mpris:length}}\t{{position}}\t{{mpris:artUrl}}\t{{playerName}}\t{{playerInstance}}']);
+    const todos = (lista || '').split('\n').filter((l) => l.trim()).map((l) => {
+      const [estado, titulo, artista, album, largo, pos, arte, app, instancia] = l.split('\t');
+      return { titulo, artista, album, app, instancia, sonando: estado === 'Playing', pos: Number(pos) / 1e6 || 0, dur: Number(largo) / 1e6 || 0, arte };
+    }).filter((x) => !(x.dur > 0 && x.dur < 10));
+    m = todos.find((x) => x.sonando) || todos[0] || null;
+    reproductor = m ? m.instancia || m.app : null;
+    if (m) delete m.instancia;
   }
   if (!m) return { hay: false };
   const clave = `${m.titulo}|${m.artista}`;
