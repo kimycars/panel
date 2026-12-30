@@ -257,6 +257,7 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid #ffd27a; out
 .guia > div { max-width: 520px; display: grid; gap: 14px; justify-items: center; }
 .guia .ph { font-size: 64px; color: var(--aguja, var(--ambar)); }
 .guia h2 { font: 600 28px/1.2 var(--num); } .guia p { color: var(--tx2); font-size: 17px; line-height: 1.45; min-height: 3em; }
+.guia .guia-paso { font-size: 13px; letter-spacing: .04em; color: var(--tx2); }
 .guia .puntos { display: flex; gap: 8px; } .guia .puntos i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.25); } .guia .puntos i.on { background: var(--aguja, var(--ambar)); }
 .guia .otras { display: flex; gap: 20px; align-items: center; margin-top: 8px; }
 .guia .otras button { min-height: 48px; font-size: 16px; color: var(--tx2); } .guia .otras .guardar { padding: 0 24px; border-radius: var(--r-sm); font-weight: 600; color: #15191c; }
@@ -545,7 +546,7 @@ try { if (enAndroid && localStorage.getItem('sinApp') !== '1') document.getEleme
   </div>
 </div>
 <div class="guia" id="guia" hidden role="dialog" aria-modal="true" aria-labelledby="guiaTit">
-  <div><i class="ph" id="guiaIco"></i><h2 id="guiaTit"></h2><p id="guiaTxt"></p>
+  <div><small class="guia-paso" id="guiaPaso"></small><i class="ph" id="guiaIco"></i><h2 id="guiaTit"></h2><p id="guiaTxt"></p>
   <div class="puntos" id="guiaPuntos"></div>
   <div class="otras"><button id="guiaSaltar">Saltar</button><button class="guardar" id="guiaSig">Siguiente</button></div></div>
 </div>
@@ -1201,11 +1202,11 @@ $('ajustes').addEventListener('click', (e) => {
 });
 // ---------- Guía: lo que no se ve. Sale una vez, tras elegir el diseño la primera vez; luego, desde Personalizar. ----------
 const GUIA = [
-  ['ph-hand-swipe-right', 'Desliza para cambiar de diseño', 'Pasa el dedo a los lados en cualquier parte del panel para ir a otro diseño de tu temática.'],
-  ['ph-hand-pointing', 'Mantén pulsado un atajo', 'Los atajos de abajo se editan manteniendo pulsado cualquiera: cambia lo que abren, su icono o el orden.'],
-  ['ph-sliders-horizontal', 'Personaliza cuando quieras', 'Desde el editor de atajos, toca Personalizar para cambiar el diseño, la tarjeta grande, los agentes o el idioma.'],
-  ['ph-terminal-window', 'Tus sesiones', 'Las sesiones de tus agentes salen solas. Si una ya no te interesa, tócala para quitarla de la lista.'],
-  ['ph-sparkle', 'Cámbialo con Claude', 'El panel está en tu PC y su código es abierto. Abre Claude Code en la carpeta del panel y pídele lo que quieras: otro diseño, un medidor nuevo, otros botones.'],
+  ['ph-hand-swipe-right', 'Cambiar de diseño', 'Cuando cierres esta guía, desliza el dedo a los lados en cualquier parte del panel y pasarás a otro diseño de tu temática.'],
+  ['ph-hand-pointing', 'Editar los atajos', 'Los botones de abajo son atajos. Si mantienes pulsado uno, se abre un editor para cambiar lo que abren, su icono o el orden.'],
+  ['ph-sliders-horizontal', 'Cambiar diseño, agentes o idioma', 'En ese editor de atajos está el botón Personalizar: vuelve a esta pantalla de diseños, tarjeta grande, agentes e idioma.'],
+  ['ph-terminal-window', 'Tus sesiones de Claude', 'Las sesiones de tus agentes salen solas en el panel. Si una ya no te interesa, al tocarla se quita de la lista.'],
+  ['ph-sparkle', 'Cambiar el panel con Claude', 'El panel está en tu PC y su código es abierto. Abre Claude Code en la carpeta del panel y pídele lo que quieras: otro diseño, un medidor nuevo, otros botones.'],
 ];
 let guiaPaso = 0;
 function verGuia(paso = 0) {
@@ -1215,6 +1216,7 @@ function verGuia(paso = 0) {
   if (ico === 'ph-sparkle') api('/api/conexion').then((r) => r.json()).then((c) => { if (c.carpeta && guiaPaso === paso) $('guiaTxt').textContent = tr(txt) + ' ' + tr('Carpeta: {x}', { x: c.carpeta }); }).catch(() => {});
   $('guiaPuntos').innerHTML = GUIA.map((_, i) => '<i' + (i === paso ? ' class="on"' : '') + '></i>').join('');
   $('guiaSig').textContent = tr(paso === GUIA.length - 1 ? 'Entendido' : 'Siguiente');
+  $('guiaPaso').textContent = tr('Cómo se usa el panel · {x} de {n}', { x: paso + 1, n: GUIA.length }) + (paso === 0 ? ' · ' + tr('solo lectura, no hace falta hacer nada') : '');
   $('guia').hidden = false; $('guiaSig').focus();
 }
 const cerrarGuia = () => { $('guia').hidden = true; try { localStorage.setItem('guiaVista', '1'); } catch (e) {} };
