@@ -13,6 +13,7 @@ const LOCALE = IDIOMA === 'es' ? 'es-ES' : /^en\b/i.test(navigator.language || '
 document.documentElement.lang = IDIOMA;
 
 const EN = {
+  'App de Android': 'Android app', 'Abrir en la app': 'Open in the app', 'A pantalla completa y sin la barra del navegador': 'Full screen, without the browser bar', 'Descargar la app': 'Download the app', 'La primera vez Android te pedirá permiso para instalarla': 'The first time, Android asks for permission to install it',
   // Generales y estado
   'ahora': 'now', 'espera ': 'waiting ', 'Ahora': 'Now', 'Hoy': 'Today', 'Semana': 'Week',
   'Sin conexión con el PC. Reintentando…': 'No connection to the PC. Retrying…',

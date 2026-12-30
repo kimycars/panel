@@ -18,7 +18,7 @@ It is made to be changed. Open the folder with Claude Code (or any agent) and as
 ## Getting started
 
 1. Double-click `Instalar.cmd`. It copies the panel to `%LOCALAPPDATA%\Panel`, downloads Node.js if you don't have it, connects your agents, sets it to start with Windows and opens a page with a QR code. To remove it, run `Desinstalar.cmd` in that folder. Without installing: `node server.js` prints the address with the access code.
-2. On the tablet, on the same wifi, scan the QR code or open the full address in the browser. In Safari: Share, Add to Home Screen.
+2. On the tablet, on the same wifi, scan the QR code or open the full address in the browser. On an iPad or iPhone, in Safari: Share, Add to Home Screen. On Android, press and hold a shortcut, tap Customize and choose Download the app, then Open in the app: it shows the panel full screen and keeps the screen on (the app is `public/panel.apk`, built from `android/` with `android/construir.sh`).
 3. The first time, Windows asks about the firewall: allow it on private networks.
 
 The access code lives in `token.txt`. Don't share it: anyone who has it can press your shortcuts.

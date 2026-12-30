@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="titulo">Conecta con tu panel</string>
+  <string name="ayuda">En el PC, abre la página del QR del panel y escanéalo con este dispositivo. En el navegador, mantén pulsado un atajo, toca Personalizar y elige Abrir en la app. También puedes pegar aquí la dirección completa.</string>
+  <string name="conectar">Conectar</string>
+  <string name="error">No se ha podido abrir el panel. Comprueba que el PC está encendido y en la misma wifi.</string>
+  <string name="mala">Esa dirección no parece la de un panel.</string>
+</resources>

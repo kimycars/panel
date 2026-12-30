@@ -18,7 +18,7 @@ Está hecho para cambiarlo. Abre la carpeta con Claude Code (o cualquier agente)
 ## Arrancar
 
 1. Doble clic en `Instalar.cmd`. Lo copia a `%LOCALAPPDATA%\Panel`, descarga Node.js si no lo tienes, conecta Claude Code, lo deja arrancando con Windows y abre una página con un código QR. Para quitarlo, `Desinstalar.cmd` en esa carpeta. Sin instalar: `node server.js` escribe la dirección con el código de acceso.
-2. En la tablet, en la misma wifi, escanea el QR o abre la dirección completa en el navegador. En Safari: Compartir, Añadir a pantalla de inicio.
+2. En la tablet, en la misma wifi, escanea el QR o abre la dirección completa en el navegador. En un iPad o iPhone, en Safari: Compartir, Añadir a pantalla de inicio. En Android, mantén pulsado un atajo, toca Personalizar y elige Descargar la app y después Abrir en la app: muestra el panel a pantalla completa y deja la pantalla encendida (la app es `public/panel.apk`, hecha desde `android/` con `android/construir.sh`).
 3. La primera vez, Windows pregunta por el cortafuegos: permítelo en redes privadas.
 
 El código vive en `token.txt`. No lo compartas: quien lo tenga puede pulsar tus atajos.

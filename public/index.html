@@ -11,6 +11,7 @@
 <title>Panel</title>
 <link rel="apple-touch-icon" href="icons/app-180.png">
 <link rel="icon" href="icons/app-512.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=Barlow+Condensed:wght@600&family=Nunito:wght@600;700;800;900&family=Orbitron:wght@500;700&family=Outfit:wght@300;400;500;600&family=Quicksand:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&family=Saira+Condensed:wght@600;700&family=Share+Tech+Mono&family=Shippori+Mincho:wght@500;700&family=Silkscreen:wght@400;700&family=Space+Mono:wght@400;700&family=Sora:wght@500;600;700&family=Titillium+Web:wght@600;700;900&family=VT323&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
@@ -508,6 +509,7 @@ body.off .offline { display: block; }
     <section class="aj-grupo" aria-labelledby="ajT2"><h4 id="ajT2">Tarjeta grande</h4><div class="aj-ops tres" id="ajTarjeta" role="radiogroup" aria-labelledby="ajT2"></div></section>
     <section class="aj-grupo" aria-labelledby="ajT3"><h4 id="ajT3">Agentes que usas</h4><div class="aj-ops dos" id="ajAgentes" role="group" aria-labelledby="ajT3"></div></section>
     <section class="aj-grupo" aria-labelledby="ajT4"><h4 id="ajT4">Idioma</h4><div class="aj-ops tres" id="ajIdioma" role="radiogroup" aria-labelledby="ajT4"></div></section>
+    <section class="aj-grupo" aria-labelledby="ajT5" id="ajAndroid" hidden><h4 id="ajT5">App de Android</h4><div class="aj-ops dos"><a class="aj-op" id="ajApkAbrir"><i class="ph ph-arrow-square-out aj-ico"></i><b>Abrir en la app</b><small>A pantalla completa y sin la barra del navegador</small></a><a class="aj-op" href="panel.apk" download><i class="ph ph-download-simple aj-ico"></i><b>Descargar la app</b><small>La primera vez Android te pedirá permiso para instalarla</small></a></div></section>
     <div class="ed-pie"><span class="nota" id="ajNota">Puedes cambiarlo cuando quieras: mantén pulsado un atajo y toca Personalizar.</span><button class="guardar" id="ajGuardar">Listo</button></div>
   </div>
 </div>
@@ -1120,6 +1122,12 @@ function pintarAjustes() {
     '<small>' + ds.map((d) => TODOS.find((x) => x[0] === d)[1]).join(', ') + '</small>')).join('');
   $('ajTarjeta').innerHTML = Object.entries(TARJETAS).map(([k, [nombre, txt]]) => op('tarjeta', k, ajustes.tarjeta === k, 'radio', '<i class="ph ' + MODOS[k][0] + ' aj-ico"></i><b>' + nombre + '</b>', '<small>' + txt + '</small>')).join('');
   $('ajAgentes').innerHTML = Object.entries(AGENTES).map(([k, [nombre, ico]]) => op('agentes', k, ajustes.agentes.includes(k), 'checkbox', '<i class="ph ' + ico + ' aj-ico"></i><b>' + nombre + '</b>', '<small>' + (ajustes.agentes.includes(k) ? tr('Conectado al guardar') : tr('Sin conectar')) + '</small>')).join('');
+  // En Android, fuera de la app, se ofrece la app (abre el panel a pantalla completa). La app añade «PanelApp» a su navegador.
+  if (/Android/i.test(navigator.userAgent) && !/PanelApp/.test(navigator.userAgent)) {
+    $('ajAndroid').hidden = false;
+    const dir = location.origin + '/?' + tq();
+    $('ajApkAbrir').href = 'intent://abrir?u=' + encodeURIComponent(dir) + '#Intent;scheme=panel;package=com.kimycars.panel;S.browser_fallback_url=' + encodeURIComponent(location.origin + '/panel.apk') + ';end';
+  }
   $('ajIdioma').innerHTML = Object.entries(IDIOMAS).map(([k, [nombre, txt]]) => op('idioma', k, ajustes.idioma === k, 'radio', '<i class="ph ph-translate aj-ico"></i><b>' + nombre + '</b>', txt ? '<small>' + tr(txt) + '</small>' : '')).join('');
   $('ajGuardar').disabled = !ajustes.tema || !ajustes.agentes.length;
   $('ajNota').textContent = !ajustes.tema ? tr('Elige un estilo para empezar.') : ajustes.agentes.includes('codex') ? tr('Codex pide aprobar los hooks nuevos: ábrelo y apruébalos en /hooks.') : tr('Puedes cambiarlo cuando quieras: mantén pulsado un atajo y toca Personalizar.');

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">Panel</string>
+  <string name="titulo">Connect to your panel</string>
+  <string name="ayuda">On your PC, open the QR page of the panel and scan it with this device. In the browser, press and hold a shortcut, tap Customize and choose Open in the app. You can also paste the full address here.</string>
+  <string name="pista">http://192.168.1.20:8787/?t=…</string>
+  <string name="conectar">Connect</string>
+  <string name="error">Could not reach the panel. Check that the PC is on and on the same wifi.</string>
+  <string name="mala">That address does not look like a panel address.</string>
+</resources>
