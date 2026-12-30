@@ -288,7 +288,7 @@ function dibujarMarcador(d, h, etiqueta) {
   let g = '';
   for (let a = 0; a < 360; a += 6) g += '<g class="' + (a % 30 ? 'm2' : 'm1') + '">' + linea(62, a % 90 === 0 ? 50 : a % 30 === 0 ? 54 : 58, a, 'currentColor', a % 90 === 0 ? 2.4 : a % 30 ? .8 : 1.2) + '</g>';
   if (h) g += '<circle r="69" fill="none" class="arco" stroke-width="6" pathLength="12" stroke-dasharray="' + Math.min(12, h).toFixed(2) + ' 12" transform="rotate(-90)"/>';
-  g += texto(0, 38, etiqueta != null ? etiqueta : h ? (h < 10 ? h.toFixed(1).replace('.', ',') : Math.round(h)) + ' h' : '0 h', 22, 'm1');
+  g += texto(0, 38, etiqueta != null ? etiqueta : h ? (h < 10 ? decimal(h) : Math.round(h)) + ' h' : '0 h', 22, 'm1');
   g += '<g class="needle" id="needle"><path class="va" d="M0,-60 L6.5,0 L-6.5,0 Z"/><path class="cola" d="M0,16 L6.5,0 L-6.5,0 Z"/><circle r="7" fill="url(#buje)"/></g>';
   return d === 'salpicadero' ? reloj(g) : '<circle r="100" class="caja"/>' + g;
 }

@@ -108,8 +108,12 @@ const EN = {
   'Idioma no válido': 'Invalid language', 'Elige al menos un agente': 'Choose at least one agent',
   'Falta el código de acceso. Abre la URL completa que muestra el PC.': 'The access code is missing. Open the full URL shown on the PC.',
   'Atajo no encontrado': 'Shortcut not found',
+  'de {n} GB': 'of {n} GB', 'LMXJVSD': 'MTWTFSS', '{n} te espera': '{n} waiting', '{n} te esperan': '{n} waiting',
   'ESCALA': 'SCALE', 'FECHA': 'DATE', 'ENLACE': 'LINK', 'RED': 'NET', 'agentes': 'agents',
 };
+
+// Decimal con coma en español y con punto en inglés.
+function decimal(x, d = 1) { const s = x.toFixed(d); return IDIOMA === 'en' ? s : s.replace('.', ','); }
 
 function tr(s, v) {
   let r = IDIOMA === 'en' && Object.prototype.hasOwnProperty.call(EN, s) ? EN[s] : s;
